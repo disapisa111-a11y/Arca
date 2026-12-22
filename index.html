@@ -62,7 +62,7 @@ footer{text-align:center;color:#827b7a;font:12px Arial,sans-serif;margin-top:22p
  <section class="panel">
   <div class="row"><div><div class="small">ТВОЙ ТЕКУЩИЙ РАНГ</div><div class="rank" id="rank">Мидзуното</div></div><div style="font-size:34px">⚔️</div></div>
   <div class="row" style="margin-top:12px"><span class="small">Всего опыта: <b id="xp">0</b> XP</span><span class="small" id="next">До следующего ранга: 100 XP</span></div>
-  <div class="track"><div class="fill" id="bar"></div></div><div class="small" id="progress"></div><div class="small" style="margin-top:6px">🔥 Дней подряд: <b id="streakHome">0</b></div>
+  <div class="track"><div class="fill" id="bar"></div></div><div class="small" id="progress"></div><b id="league"></b><div class="small" style="margin-top:6px">🔥 Дней подряд: <b id="streakHome">0</b></div>
   <div class="buttons"><button id="showRanks" aria-expanded="false">⚔️ Посмотреть все ранги</button></div>
   <div id="ranksPanel" class="hidden" style="display:none;margin-top:14px"><div class="small" style="margin-bottom:10px">Каждый следующий ранг открывается через 100 XP. Хашира — после 1000 XP.</div><div id="rankList" class="tasks"></div></div>
  </section>
@@ -108,7 +108,7 @@ footer{text-align:center;color:#827b7a;font:12px Arial,sans-serif;margin-top:22p
 </section>
 
 <section class="page" id="page-stats">
- <section class="panel"><h2>🧬 Характеристики героя</h2><div id="heroStats"></div><div class="small">Каждое выполненное задание даёт +1 к своей характеристике. 10 очков — новый уровень.</div></section>
+ <section class="panel"><h2>🧬 Характеристики героя</h2><div id="body"></div><div id="heroStats"></div><div class="small">Каждое выполненное задание даёт +1 к своей характеристике. 10 очков — новый уровень.</div></section>
  <section class="panel"><h2>📊 Статистика охотника</h2><div class="stats">
   <div class="stat"><b id="statDone">0</b><span>Заданий выполнено всего</span></div>
   <div class="stat"><b id="statDays">0</b><span>Полных дней</span></div>
@@ -136,6 +136,7 @@ footer{text-align:center;color:#827b7a;font:12px Arial,sans-serif;margin-top:22p
  <section class="panel"><h2>ℹ️ О приложении</h2><div class="small">Арка прокачки · личный трекер заданий и прогресса.</div><div class="note">Твой путь — твой темп. Не забывай отдыхать.</div></section>
 </section>
 <section class="page" id="page-game">
+ <section class="panel"><h2>Твой тренер</h2><div id="coach"></div></section>
  <section class="panel"><div class="row"><div style="font-size:46px" id="petIcon"></div><div style="flex:1"><b id="petName"></b><div class="small">Напарник растёт вместе с рангом</div></div><div class="rank">🪙 <span class="coins">0</span></div></div><div class="small" id="quote" style="margin-top:12px;font-style:italic"></div></section>
  <section class="panel"><div class="row"><h2 id="bossName">👹 Босс дня</h2><span class="small" id="bossHp"></span></div><div class="track"><div class="fill" id="bossBar"></div></div><div class="small" id="bossMsg"></div></section>
 </section>
@@ -182,227 +183,4 @@ function makeAva([bg,hair,eye,style,extra,skin='#f2c9a5']){
   ears:'<path d="M24 36L22 8L44 22ZM76 36L78 8L56 22Z" fill="'+hair+'"/>'};
  const h=hairs[style],grad=(id,c1,c2)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`,
  eyeArt=x=>`<path d="M${x-8} 54Q${x} 45 ${x+8} 53Q${x+4} 62 ${x} 62Q${x-6} 61 ${x-8} 54Z" fill="#fff"/><ellipse cx="${x}" cy="54.5" rx="4.8" ry="6.2" fill="url(#e)"/><ellipse cx="${x}" cy="55" rx="2" ry="3" fill="#120d16"/><circle cx="${x+2}" cy="51.8" r="1.8" fill="#fff"/><circle cx="${x-2}" cy="58" r=".9" fill="#fff"/><path d="M${x-9} 53Q${x} 44 ${x+9} 52" stroke="#21141d" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200"><defs><radialGradient id="g" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="${eye}"/><stop offset=".45" stop-color="${bg}"/><stop offset="1" stop-color="#0c0a14"/></radialGradient>${grad('h',hair,hair)}${grad('s','#000000','#000000')}${grad('e','#120d16',eye)}${grad('c','#41405a','#17161f')}</defs>
- <rect width="100" height="100" fill="url(#g)"/><g fill="#fff" opacity=".55"><circle cx="12" cy="22" r="1"/><circle cx="88" cy="30" r="1.4"/><circle cx="84" cy="64" r=".8"/><circle cx="14" cy="60" r=".7"/></g>
- <path d="M12 100Q16 77 40 74L50 80L60 74Q84 77 88 100Z" fill="url(#c)"/><path d="M42 68H58V79Q50 88 42 79Z" fill="${skin}"/><path d="M42 70Q50 80 58 70V75Q50 84 42 75Z" fill="#000" opacity=".18"/><path d="M36 76L50 90L40 92ZM64 76L50 90L60 92Z" fill="#f6f1e8"/><path d="M26 77L38 100H26L18 82ZM74 77L62 100H74L82 82Z" fill="${eye}"/>
- <path d="M26 45Q26 23 50 23Q74 23 74 45Q74 60 66 69L50 83L34 69Q26 60 26 45Z" fill="${skin}"/><path d="M74 45Q74 60 66 69L50 83Q70 66 68 40Z" fill="#8a3b2e" opacity=".16"/>
- <g fill="#e8656f" opacity=".3"><ellipse cx="33" cy="67" rx="5" ry="2.5"/><ellipse cx="67" cy="67" rx="5" ry="2.5"/></g><g transform="translate(38 56) scale(1.28 1.45) translate(-39 -54)">${eyeArt(39)}</g><g transform="translate(62 56) scale(1.28 1.45) translate(-61 -54)">${eyeArt(61)}</g>
- <path d="M31 44Q38 41 45 45M69 44Q62 41 55 45" stroke="#3a2630" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M50.5 65L49.5 67.5" stroke="#a96a58" stroke-width="1" fill="none"/><path d="M46 74Q50 76.5 54 73" stroke="#8e3d45" stroke-width="1.8" fill="none" stroke-linecap="round"/>
- <path d="${h}" fill="#000" opacity=".22" transform="translate(0 2.5)"/><path d="${h}" fill="url(#h)" stroke="#0006" stroke-width=".8" stroke-linejoin="round"/>
- <path d="M31 29Q42 18 58 20M36 33L42 25M55 24L62 34M66 25Q73 31 75 40" stroke="#fff" stroke-width="1.6" fill="none" opacity=".4" stroke-linecap="round"/>${extras[extra]||''}</svg>`;
- return 'data:image/svg+xml,'+encodeURIComponent(svg);
-}
-const AVAS=[['#7a2732','#1d1b24','#b3313f',0,'scar'],['#27496d','#6fd39a','#3b9be0',1,'mask'],['#4b2d73','#b98be8','#7a3fc0',2,''],['#1f5c4a','#1f8a68','#1c6b45',3,'band'],['#a5561f','#f2c14e','#8a4b14',1,'band'],['#222845','#22336b','#2e55c7',0,'glasses','#d9a577'],['#8c3b62','#f49ac1','#c43d7c',2,'ears'],['#38161a','#d63d3d','#e0a21b',1,'horns'],['#2f3b45','#9aa7b5','#4d6173',0,'mask','#c98e68'],['#165a72','#3fd0d4','#137c8a',2,'glasses'],['#5a4318','#6b3f24','#5b3414',3,'','#a96f4c'],['#11131f','#f6f1e8','#d12f4a',2,'horns']].map(makeAva);
-document.querySelector('.avas').innerHTML=AVAS.map((u,i)=>`<button type="button" data-ava="${i}" aria-label="Аватарка ${i+1}"><img src="${u}" alt=""></button>`).join('');
-const rankSets={
- solo:["E-ранг","D-ранг","C-ранг","B-ранг","A-ранг","S-ранг","Национального уровня"],
- naruto:["Ученик академии","Генин","Тюнин","Дзёнин","АНБУ","Кандидат в Хокаге","Хокаге"],
- demon:["Мидзуното","Мидзуноэ","Каното","Каноэ","Цутиното","Цутиноэ","Хиното","Хиноэ","Киното","Киноэ","ХАШИРА"],
- jujutsu:["4-й уровень","3-й уровень","2-й уровень","1-й уровень","Особый 1-й уровень","Особый уровень"],
- onepiece:["Начинающий пират","Матрос","Офицер","Капитан","Супернова","Командир Ёнко","Император моря"]
-};
-function getRanks(){return rankSets[data.animeStyle]||rankSets.demon;}
-
-const timers={},$=id=>document.getElementById(id),today=new Date().toLocaleDateString('sv-SE');
-const defaults={xp:0,total:0,fullDays:0,day:'',done:[],items:[],nickname:'',theme:'dark',accent:'gold',animeStyle:'demon',pattern:true,animations:true,sounds:false,confirmReset:true,hints:true};
-let data={...defaults,...(JSON.parse(localStorage.getItem('demonSlayerData')||'null')||{})};
-function rollover(){
- if(!Array.isArray(data.items))data.items=[];if(!Array.isArray(data.done))data.done=[];
- data.history={...(data.history||{})};data.awarded={...(data.awarded||{})};data.gained={...(data.gained||{})};data.stats={...(data.stats||{})};data.owned=[...(data.owned||[])];data.coins=Number(data.coins)||0;if(data.countedDay)data.history[data.countedDay]=true;
- if(data.day!==today){data.items=data.items.filter(x=>!(x.once&&data.done.includes(x.id)));data.day=today;data.done=[];data.awarded={};data.gained={};data.bonus=null}
- data.done=data.done.filter(id=>data.items.some(x=>x.id===id));
-}
-rollover();
-function save(){localStorage.setItem('demonSlayerData',JSON.stringify(data))}
-function applyAppearance(){
- const palettes={
-  solo:[
-   ['radial-gradient(ellipse at 50% -20%,#343b70 0,transparent 52%),linear-gradient(145deg,#090d1b,#171a32 60%,#090b14)','#202642','#151a30'],
-   ['radial-gradient(ellipse at 50% -20%,#52377c 0,transparent 52%),linear-gradient(145deg,#100b1b,#241638 60%,#0c0914)','#30213f','#1c1429'],
-   ['radial-gradient(ellipse at 50% -20%,#236a72 0,transparent 52%),linear-gradient(145deg,#081719,#102b30 60%,#071013)','#1b3539','#102327']],
-  naruto:[
-   ['radial-gradient(ellipse at 50% -20%,#a94d20 0,transparent 52%),linear-gradient(145deg,#1a100c,#2b1b12 60%,#100d0b)','#35251c','#211811'],
-   ['radial-gradient(ellipse at 50% -20%,#842b36 0,transparent 52%),linear-gradient(145deg,#170d13,#2b141e 60%,#100a10)','#38202a','#21131b'],
-   ['radial-gradient(ellipse at 50% -20%,#245b91 0,transparent 52%),linear-gradient(145deg,#0b1420,#14283d 60%,#090f19)','#1e3047','#132033']],
-  demon:[
-   ['radial-gradient(ellipse at 50% -20%,#57252c 0,transparent 48%),linear-gradient(145deg,#111117,#1a1820 60%,#101015)','#22212b','#191820'],
-   ['radial-gradient(ellipse at 50% -20%,#68427c 0,transparent 52%),linear-gradient(145deg,#160f1b,#291b31 60%,#100d15)','#33243d','#201728'],
-   ['radial-gradient(ellipse at 50% -20%,#9b5428 0,transparent 52%),linear-gradient(145deg,#1c120d,#302015 60%,#100d0a)','#39271d','#211810']],
-  jujutsu:[
-   ['radial-gradient(ellipse at 50% -20%,#563477 0,transparent 52%),linear-gradient(145deg,#100d18,#21172c 60%,#100d16)','#2a2037','#1b1625'],
-   ['radial-gradient(ellipse at 50% -20%,#235a75 0,transparent 52%),linear-gradient(145deg,#0c141c,#142936 60%,#090f16)','#1e303b','#13212b'],
-   ['radial-gradient(ellipse at 50% -20%,#873747 0,transparent 52%),linear-gradient(145deg,#190d16,#2c1723 60%,#100a11)','#38202c','#21131d']],
-  onepiece:[
-   ['radial-gradient(ellipse at 50% -20%,#246b80 0,transparent 52%),linear-gradient(145deg,#0c171d,#142630 60%,#0b1118)','#20333c','#15232b'],
-   ['radial-gradient(ellipse at 50% -20%,#a36a2d 0,transparent 52%),linear-gradient(145deg,#1b140b,#302313 60%,#100d09)','#3a2c1b','#211a10'],
-   ['radial-gradient(ellipse at 50% -20%,#8c3541 0,transparent 52%),linear-gradient(145deg,#1a0e13,#301820 60%,#100a0e)','#3a2229','#21141a']]
- };
- const labels={
-  solo:['SYSTEM · SHADOW DUNGEON','SYSTEM · PURPLE GATE','SYSTEM · BLUE AWAKENING'],
-  naruto:['ПУТЬ ШИНОБИ · ЛИСТ','АКАЦУКИ · КРАСНАЯ НОЧЬ','ЧАКРА · СИНЯЯ НОЧЬ'],
-  demon:['鬼殺隊 · НОЧЬ','藤の花 · ГЛИЦИНИЯ','太陽 · АЛОЕ СОЛНЦЕ'],
-  jujutsu:['JUJUTSU · ПРОКЛЯТАЯ ЭНЕРГИЯ','ТОКИЙСКАЯ НОЧЬ','ЧЁРНАЯ ВСПЫШКА'],
-  onepiece:['ONE PIECE · GRAND LINE','ONE PIECE · ЗОЛОТОЙ ПОРТ','ONE PIECE · ПИРАТСКИЙ ФЛАГ']
- };
- const key=rankSets[data.animeStyle]?data.animeStyle:'demon';
- const variants=palettes[key],idx=Math.max(0,Math.min(2,(Number(data.theme)||1)-1)),t=variants[idx];
- const themeNames={solo:['Теневое подземелье','Фиолетовые врата','Синее пробуждение'],naruto:['Деревня Листа','Красная луна','Синяя чакра'],demon:['Ночная охота','Цветение глицинии','Алое солнце'],jujutsu:['Проклятая энергия','Токийская ночь','Чёрная вспышка'],onepiece:['Гранд Лайн','Золотой порт','Пиратский флаг']};
- const sel=document.getElementById('theme');sel.innerHTML=themeNames[key].map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');sel.value=String(idx+1);
- const accents={gold:'#e1b45c',red:'#ed626b',blue:'#69b9ed',green:'#7bd69a',purple:'#bd91ed'};
- const skin=goods.find(g=>g[1]===data.skin);document.body.style.background=skin?skin[4]:t[0];
- $('scene').style.backgroundImage=skin?'none':scene(key,idx);
- document.querySelectorAll('.panel').forEach(p=>p.style.background=`linear-gradient(145deg,${t[1]}d6,${t[2]}d6)`);
- document.documentElement.style.setProperty('--accent',accents[data.accent]||'#e1b45c');
- document.querySelector('.kicker').textContent=labels[key][idx];
- document.body.style.setProperty('--pattern-opacity',data.pattern?'.12':'0');
- document.body.style.setProperty('--animation-duration',data.animations?'.2s':'0s');
-}
-function render(){
- renderItems();
- const ranks=getRanks(),maxLevel=ranks.length-1,level=Math.min(maxLevel,Math.floor(data.xp/100)),into=data.xp%100;
- document.getElementById('rankList').innerHTML=ranks.map((name,i)=>{const threshold=i*100,next=(i+1)*100,state=level===i?'← ТВОЙ РАНГ':data.xp>=threshold?'Открыт':'Откроется на '+threshold+' XP',range=i===maxLevel?threshold+' XP и выше':threshold+'–'+(next-1)+' XP';return '<div class="task rank-item"><span><b class="num">'+(i+1)+'.</b> '+name+'<br><small style="color:#aaa">'+range+'</small></span><small style="color:'+(level===i?'#e1b45c':data.xp>=threshold?'#a9c99a':'#aaa')+';text-align:right">'+state+'</small></div>'}).join('');
- document.getElementById('rank').textContent=ranks[level];document.getElementById('xp').textContent=data.xp;
- document.getElementById('next').textContent=level===maxLevel?'Максимальный ранг достигнут!':'До следующего ранга: '+(100-into)+' XP';
- document.getElementById('bar').style.width=(level===maxLevel?100:into)+'%';
- const all=data.items.filter(x=>x.type==='task'&&active(x)).length,n=data.done.length;
- $('progress').textContent='Сегодня выполнено: '+n+' из '+all;$('count').textContent=n+'/'+all;
-
- document.getElementById('statDone').textContent=data.total;document.getElementById('statDays').textContent=data.fullDays;document.getElementById('statXP').textContent=data.xp;document.getElementById('statRank').textContent=(level+1)+'/'+ranks.length;
- const milestones=[['Первый шаг',data.total>=1,'Выполни первое задание'],['Начало пути',data.xp>=100,'Набери 100 XP'],['Опытный',data.xp>=500,'Набери 500 XP'],['Мастер',data.xp>=1000,'Открой ранг Хашира'],['Постоянство',data.fullDays>=7,'Заверши 7 полных дней'],['Разогрев',data.total>=10,'Выполни 10 заданий'],['Боец',data.total>=50,'Выполни 50 заданий'],['Легенда',data.total>=100,'Выполни 100 заданий'],['Первый полный день',data.fullDays>=1,'Выполни все задания за день'],['Железная воля',data.fullDays>=30,'Заверши 30 полных дней'],['Свой план',data.items.length>=5,'Добавь 5 пунктов в список'],['Повелитель времени',data.timersDone>=1,'Доведи обратный отсчёт до конца']];
- document.getElementById('achievements').innerHTML=milestones.map(([name,ok,desc])=>`<div class="task"><span>${ok?'🏅':'🔒'} <b>${name}</b><br><small style="color:#aaa">${desc}</small></span><small style="color:${ok?'#a9c99a':'#aaa'}">${ok?'Получено':'Не получено'}</small></div>`).join('');
- document.getElementById('statsBar').style.width=(level===10?100:into)+'%';document.getElementById('statsProgress').textContent=data.xp+' XP · '+ranks[level];document.getElementById('statsMessage').textContent=level===maxLevel?'Ты достиг максимального ранга — '+ranks[maxLevel]+'!':`До ранга ${ranks[level+1]} осталось ${100-into} XP.`;
- document.getElementById('welcome').textContent=data.nickname?'Охотник '+data.nickname+' · твой путь продолжается':'Каждый день — маленький шаг к мастерству';
- ['nickname','theme','accent','animeStyle'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=data[id]});
- ['pattern','animations','sounds','confirmReset','hints'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=!!data[id]});
- applyAppearance();
- renderCalendar();
- renderBoss();
- renderExtras();
- renderProfile();
- renderHero();
-}
-function beep(){if(!data.sounds)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=620;g.gain.value=.04;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.08)}catch(e){}}
-function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function elapsed(t){return t.acc+(t.start?Date.now()-t.start:0)}
-function clock(item){const t=timers[item.id]||{acc:0},total=item.min*60;let sec=Math.floor(elapsed(t)/1000);if(total)sec=Math.max(0,total-sec);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
-const dayNames=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
-function active(x){return !x.days||!x.days.length||x.days.includes(new Date().getDay())}
-function pickBonus(){const tasks=data.items.filter(x=>x.type==='task'&&active(x));if(data.bonus&&tasks.some(x=>x.id===data.bonus))return;const free=tasks.filter(x=>!data.done.includes(x.id));data.bonus=free.length?free[Math.floor(Math.random()*free.length)].id:null;save()}
-function reward(x){return (x.xp||20)*(x.id===data.bonus?2:1)}
-function renderItems(){
- pickBonus();
- $('tasks').innerHTML=data.items.length?data.items.map(x=>{if(!active(x))return `<div class="task item off" data-id="${x.id}"><span>${esc(x.name)} · ${x.days.map(d=>dayNames[d]).join(', ')}</span><div class="tools"><button type="button" class="edit" aria-label="Изменить">✎</button><button type="button" class="del" aria-label="Удалить">✕</button></div></div>`;const done=data.done.includes(x.id),run=timers[x.id]&&timers[x.id].start,name=esc(x.name);
-  return `<div class="task item ${done?'done':''} ${x.type==='rest'?'rest-item':''}" data-id="${x.id}"><div class="item-top"><label>${x.type==='task'?`<input type="checkbox" ${done?'checked':''}><span>${name}${x.once?' (разовое)':''} <small style="color:var(--gold)">+${reward(x)} XP${x.id===data.bonus?' 🎲 x2':''}</small></span>`:`<span>🌿 ${name}</span>`}</label></div>${x.timer===false?'':`<div class="timer"><b>${clock(x)}</b><button type="button" class="go">${run?'Пауза':'Старт'}</button><button type="button" class="zero">Заново</button></div>`}<div class="tools"><button type="button" class="up" aria-label="Выше">↑</button><button type="button" class="down" aria-label="Ниже">↓</button><button type="button" class="edit" aria-label="Изменить">✎</button><button type="button" class="del" aria-label="Удалить">✕</button></div></div>`}).join(''):'<div class="small">Пока пусто. Добавь своё первое задание или отдых.</div>';
-}
-function renderBoss(){
- const tasks=data.items.filter(x=>x.type==='task'&&active(x)),pts=x=>x.xp||20,max=tasks.reduce((a,x)=>a+pts(x),0),left=tasks.filter(x=>!data.done.includes(x.id)).reduce((a,x)=>a+pts(x),0);
- const names=['Демон Лени','Повелитель «Потом»','Тень Прокрастинации','Дух Дивана','Страж Отговорок','Король Усталости','Пожиратель Времени'],name=names[new Date().getDay()];
- $('bossName').textContent=(max&&!left?'🏆 ':'👹 ')+name;$('bossHp').textContent=max?'HP '+left+'/'+max:'';$('bossBar').style.width=(max?left/max*100:0)+'%';
- $('bossMsg').textContent=!max?'Добавь задания, чтобы вызвать босса.':left?'Каждое выполненное задание наносит урон.':'Босс побеждён! День засчитан.';
-}
-const goods=[['skin','sakura','🌸 Фон «Сакура»',50,'linear-gradient(160deg,#4a1f38,#160d18)'],['skin','ocean','🌊 Фон «Океан»',80,'linear-gradient(160deg,#0f4050,#071016)'],['skin','galaxy','🌌 Фон «Галактика»',150,'linear-gradient(160deg,#35236b,#0a0818)'],['title','fighter','🥊 Титул «Боец»',40],['title','master','🗡️ Титул «Мастер клинка»',100],['title','legend','👑 Титул «Легенда»',250]];
-function renderExtras(){
- const lvl=Math.floor(data.xp/100),stage=Math.min(5,lvl>>1),pet=[['🥚','Яйцо'],['🐣','Птенец'],['🐥','Цыплёнок-ученик'],['🦊','Лисёнок'],['🐺','Волк'],['🐉','Дракон']][stage];
- $('petIcon').textContent=pet[0];$('petName').textContent=pet[1];
- const quotes=['Маленький шаг сегодня лучше большого «потом».','Сила растёт там, где ты не сдаёшься.','Начни, а настроение догонит.','Отдых тоже часть тренировки.','Вчерашний ты — твой единственный соперник.','Одно задание за раз.','Ты уже открыл приложение. Это начало.'];
- $('quote').textContent=quotes[new Date().getDate()%quotes.length];
- document.querySelectorAll('.coins').forEach(e=>e.textContent=data.coins);
- $('shop').innerHTML=goods.map(([kind,id,name,price])=>{const own=data.owned.includes(id),on=data[kind]===id;return `<div class="task rank-item"><span>${name}</span><button type="button" data-buy="${id}" ${!own&&data.coins<price?'disabled style="opacity:.5"':''}>${on?'Снять':own?'Надеть':'🪙 '+price}</button></div>`}).join('');
- const t=goods.find(g=>g[1]===data.title);if(t)$('welcome').textContent+=' · '+t[2];
-}
-$('shop').onclick=e=>{const btn=e.target.closest('[data-buy]');if(!btn)return;const [kind,id,,price]=goods.find(g=>g[1]===btn.dataset.buy);
- if(!data.owned.includes(id)){if(data.coins<price)return;data.coins-=price;data.owned.push(id)}data[kind]=data[kind]===id?'':id;save();render()};
-function scene(key,i){
- const c={demon:['#ffd9d0','#c58cf0','#ff7a4d'],solo:['#6f8cff','#b06cff','#35e0d0'],naruto:['#ff9a3d','#ff4d5e','#4db8ff'],jujutsu:['#a45cff','#35c8ff','#ff3d68'],onepiece:['#8fe8ff','#ffd25a','#ff6b6b']}[key][i];
- const dots=Array.from({length:60},(_,n)=>`<circle cx="${(n*137)%800}" cy="${(n*89)%600}" r="${1+n%3}"/>`).join('');
- const art={
-  demon:`<circle cx="500" cy="330" r="70" fill="${c}" opacity=".7"/><path d="M0 700V520L130 400L240 520L380 380L520 530L660 410L800 540V700Z" fill="#0c0912"/>`+Array.from({length:14},(_,n)=>`<path d="M${30+n*58} 0q${n%2?14:-14} 60 0 ${90+(n*47)%130}" stroke="${c}" stroke-width="9" stroke-dasharray="2 13" stroke-linecap="round" fill="none" opacity=".35"/>`).join(''),
-  solo:`<g fill="none" stroke="${c}"><ellipse cx="400" cy="380" rx="130" ry="220" stroke-width="12" opacity=".8"/><ellipse cx="400" cy="380" rx="100" ry="180" stroke-width="5" opacity=".6"/><ellipse cx="400" cy="380" rx="60" ry="130" stroke-width="3" opacity=".45"/></g><path d="M0 700V300L90 360V250L170 420L210 700ZM800 700V300L710 360V250L630 420L590 700Z" fill="#080912"/>`,
-  naruto:`<circle cx="400" cy="330" r="110" fill="${c}" opacity=".55"/><path d="M0 700V500Q200 380 400 500T800 470V700Z" fill="#1a0f0c"/>`+[120,250,520,660].map(x=>`<path d="M${x-55} 540L${x} 490L${x+55} 540ZM${x-38} 540h76v70h-76Z" fill="#0d0807"/><rect x="${x-9}" y="558" width="18" height="18" fill="${c}"/>`).join('')+Array.from({length:18},(_,n)=>`<ellipse cx="${(n*173)%800}" cy="${(n*97)%520}" rx="11" ry="5" transform="rotate(${n*37} ${(n*173)%800} ${(n*97)%520})" fill="#6fbf5f" opacity=".6"/>`).join(''),
-  jujutsu:[0,1,2,3,4].map(n=>`<path d="M${180+n*30} 640Q${80+n*90} 450 ${300+n*30} 360T${240+n*80} 90" stroke="${c}" stroke-width="${16-n*2}" fill="none" opacity=".45" stroke-linecap="round"/>`).join('')+`<path d="M0 700V540h80V470h70v100h90V500h60v90h90V520h80v60h80V450h70v110h90V490h90v210Z" fill="#09070f"/>`,
-  onepiece:`<circle cx="520" cy="250" r="70" fill="${c}" opacity=".8"/><path d="M300 520h200l-35 55H335Z" fill="#160d0a"/><path d="M398 300h8v220h-8ZM412 320Q500 400 488 490H412ZM390 340Q320 410 315 490H390Z" fill="#e9ddc4" opacity=".85"/>`+[0,1,2].map(n=>`<path d="M0 ${560+n*40}q50-35 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0V700H0Z" fill="${['#1b5a72','#12455b','#0b2c3c'][n]}"/>`).join('')};
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax slice"><g fill="${c}" opacity=".5">${dots}</g>${art[key]}</svg>`;
- return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-}
-function renderHero(){
- $('heroStats').innerHTML=[['str','💪 Сила'],['int','🧠 Ум'],['end','❤️ Выносливость']].map(([k,n])=>{const v=Number(data.stats[k])||0;return `<div style="margin-bottom:12px"><div class="row"><b>${n}</b><span class="small">ур. ${Math.floor(v/10)+1} · ${v} очк.</span></div><div class="track"><div class="fill" style="width:${v%10*10}%"></div></div></div>`}).join('');
-}
-function renderProfile(){
- const b=$('avatarBtn');let a=String(data.avatar||'');if(a.startsWith('data:image/svg')||!a.startsWith('data:image/'))a=AVAS[Number(data.avaIndex)]||AVAS[0];
- const img=new Image();img.src=a;img.alt='';b.replaceChildren(img);
- $('homeNick').value=data.nickname;$('nickText').textContent=data.nickname||'Охотник';
-}
-function setAvatar(a){data.avatar=a;save();render()}
-$('editProfile').onclick=()=>$('avatarPick').hidden=!$('avatarPick').hidden;
-$('doneProfile').onclick=()=>$('avatarPick').hidden=true;
-$('avatarPick').onclick=e=>{const b=e.target.closest('[data-ava]');if(b){data.avaIndex=Number(b.dataset.ava);setAvatar(AVAS[data.avaIndex])}};
-$('homeNick').onchange=()=>{data.nickname=$('homeNick').value.trim();save();render()};
-$('photoBtn').onclick=()=>$('photo').click();
-$('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
- img.onload=()=>{const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=160;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,160,160);URL.revokeObjectURL(url);setAvatar(c.toDataURL('image/jpeg',.85))};
- img.onerror=()=>{URL.revokeObjectURL(url);alert('Не получилось открыть фото. Выбери другое.')};img.src=url};
-function countDay(){const tasks=data.items.filter(x=>x.type==='task'&&active(x)),full=tasks.length>0&&tasks.every(x=>data.done.includes(x.id));if(full)data.history[today]=true;else delete data.history[today];if(full&&data.countedDay!==today){data.fullDays++;data.countedDay=today}else if(!full&&data.countedDay===today){data.fullDays=Math.max(0,data.fullDays-1);data.countedDay=''}}
-let adding='task',editing=null;
-function openForm(type,item){adding=type;editing=item?item.id:null;const task=type==='task';$('addForm').hidden=false;
- $('itemName').placeholder=task?'Название задания':'Название отдыха';$('itemName').value=item?item.name:task?'':'Отдых';
- $('itemTimer').checked=item?item.timer!==false:!task;$('itemMin').value=item&&item.min?item.min:'';$('itemMin').hidden=!$('itemTimer').checked;
- $('itemXp').value=String(item?item.xp||20:10);$('itemXp').hidden=!task;$('itemStat').hidden=!task;$('itemStat').value=(item&&item.stat)||'';$('onceRow').hidden=!task;$('onceRow').style.display=task?'':'none';$('itemOnce').checked=!!(item&&item.once);
- $('daysRow').querySelectorAll('input').forEach(c=>c.checked=!!(item&&item.days&&item.days.includes(Number(c.value))));
- $('submitItem').textContent=item?'Сохранить':'Добавить';$('itemName').focus()}
-$('addTask').onclick=()=>openForm('task');$('addRest').onclick=()=>openForm('rest');$('cancelAdd').onclick=()=>$('addForm').hidden=true;
-$('itemTimer').onchange=()=>$('itemMin').hidden=!$('itemTimer').checked;
-$('addForm').onsubmit=e=>{e.preventDefault();const name=$('itemName').value.trim();if(!name)return;
- const timer=$('itemTimer').checked,fields={type:adding,name,timer,min:timer?Math.min(600,Math.max(0,parseInt($('itemMin').value,10)||0)):0,stat:adding==='task'?$('itemStat').value:'',xp:adding==='task'?Number($('itemXp').value):0,once:adding==='task'&&$('itemOnce').checked,days:[...$('daysRow').querySelectorAll('input:checked')].map(c=>Number(c.value))};
- const old=data.items.find(x=>x.id===editing),before=data.xp;
- if(old){const got=data.awarded[old.id]||old.xp||20;Object.assign(old,fields);if(data.done.includes(old.id)){const now=reward(old);data.xp=Math.max(0,data.xp+now-got);data.awarded[old.id]=now}delete timers[old.id]}else data.items.push({id:Date.now(),...fields});
- countDay();
- $('addForm').hidden=true;save();render();celebrate(before)};
-function celebrate(before){const ranks=getRanks(),lv=v=>Math.min(ranks.length-1,Math.floor(v/100));if(lv(data.xp)>lv(before)){$('partyRank').textContent=ranks[lv(data.xp)];$('party').hidden=false}}
-$('partyClose').onclick=()=>$('party').hidden=true;
-function renderCalendar(){
- const d=new Date(),y=d.getFullYear(),m=d.getMonth(),key=x=>x.toLocaleDateString('sv-SE');
- let cells=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(w=>`<span class="gap">${w}</span>`).join('')+'<span class="gap"></span>'.repeat((new Date(y,m,1).getDay()+6)%7);
- for(let i=1;i<=new Date(y,m+1,0).getDate();i++){const k=key(new Date(y,m,i));cells+=`<span class="${data.history[k]?'full':''} ${k===today?'now':''}">${i}</span>`}
- $('calendar').innerHTML=cells;$('monthName').textContent=d.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
- const c=new Date(y,m,d.getDate());if(!data.history[key(c)])c.setDate(c.getDate()-1);let n=0;while(data.history[key(c)]){n++;c.setDate(c.getDate()-1)}
- $('streak').textContent=$('streakHome').textContent=n;
-}
-$('importData').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
- try{const raw=JSON.parse(await file.text());if(!raw||!Array.isArray(raw.items))throw 0;
-  if(!confirm('Заменить текущий прогресс данными из файла?'))return;
-  data={...defaults,...raw,history:raw.history||{}};
-  ['xp','total','fullDays'].forEach(k=>data[k]=Number(data[k])||0);
-  data.items=raw.items.map(x=>({...x,id:Number(x.id),min:Number(x.min)||0,xp:Number(x.xp)||0}));
-  data.done=(Array.isArray(raw.done)?raw.done:[]).map(Number);
-  Object.keys(timers).forEach(k=>delete timers[k]);rollover();save();render();alert('Прогресс загружен!');
- }catch(err){alert('Не получилось прочитать файл. Выбери файл, который был экспортирован из приложения.')}};
-$('tasks').addEventListener('change',e=>{const id=Number(e.target.closest('[data-id]').dataset.id),item=data.items.find(x=>x.id===id),was=data.done.includes(id),before=data.xp;
- if(e.target.checked&&!was){const pts=reward(item);data.awarded[id]=pts;if(item.stat){data.gained[id]=item.stat;data.stats[item.stat]=(data.stats[item.stat]||0)+1}data.done.push(id);data.xp+=pts;data.coins+=15;data.total++;beep()}
- else if(!e.target.checked&&was){const pts=data.awarded[id]||item.xp||20;delete data.awarded[id];const st=data.gained[id];if(st){data.stats[st]=Math.max(0,(data.stats[st]||0)-1);delete data.gained[id]}data.done=data.done.filter(x=>x!==id);data.xp=Math.max(0,data.xp-pts);data.coins-=15;data.total=Math.max(0,data.total-1)}
- countDay();save();render();celebrate(before)});
-$('tasks').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const id=Number(btn.closest('[data-id]').dataset.id);
- if(btn.classList.contains('del')){data.items=data.items.filter(x=>x.id!==id);data.done=data.done.filter(x=>x!==id);delete timers[id];countDay();save();render();return}
- if(btn.classList.contains('edit')){openForm(data.items.find(x=>x.id===id).type,data.items.find(x=>x.id===id));$('addForm').scrollIntoView({block:'center'});return}
- if(btn.classList.contains('up')||btn.classList.contains('down')){const i=data.items.findIndex(x=>x.id===id),j=i+(btn.classList.contains('up')?-1:1);if(j>=0&&j<data.items.length){[data.items[i],data.items[j]]=[data.items[j],data.items[i]];save();renderItems()}return}
- const item=data.items.find(x=>x.id===id),t=timers[id]||(timers[id]={acc:0,start:0});
- if(btn.classList.contains('zero')){t.acc=0;t.start=0}else if(t.start){t.acc=elapsed(t);t.start=0}else{if(item.min&&elapsed(t)>=item.min*60000)t.acc=0;t.start=Date.now()}
- renderItems()});
-setInterval(()=>data.items.forEach(x=>{const t=timers[x.id];if(!t||!t.start)return;const row=document.querySelector(`#tasks [data-id="${x.id}"]`);if(x.min&&elapsed(t)>=x.min*60000){t.acc=x.min*60000;t.start=0;data.timersDone=(data.timersDone||0)+1;save();beep();if(navigator.vibrate)navigator.vibrate(400);render();return}if(row)row.querySelector('.timer b').textContent=clock(x)}),250);
-document.getElementById('showRanks').onclick=()=>{const p=document.getElementById('ranksPanel'),open=p.style.display==='none';p.style.display=open?'block':'none';document.getElementById('showRanks').setAttribute('aria-expanded',String(open));document.getElementById('showRanks').textContent=open?'Скрыть ранги':'⚔️ Посмотреть все ранги'};
-document.getElementById('reset').onclick=()=>{if(data.confirmReset&&!confirm('Сбросить задания на сегодня?'))return;if(data.countedDay===today)data.fullDays=Math.max(0,data.fullDays-1);data.done=[];data.awarded={};data.gained={};data.countedDay='';delete data.history[today];Object.keys(timers).forEach(k=>delete timers[k]);save();render()};
-document.getElementById('saveSettings').onclick=()=>{data.nickname=document.getElementById('nickname').value.trim();data.sounds=document.getElementById('sounds').checked;data.confirmReset=document.getElementById('confirmReset').checked;data.hints=document.getElementById('hints').checked;save();render();alert('Настройки сохранены!')};
-['theme','accent','animeStyle'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{data.theme=document.getElementById('theme').value;data.accent=document.getElementById('accent').value;data.animeStyle=document.getElementById('animeStyle').value;applyAppearance();}));
-document.getElementById('saveAppearance').onclick=()=>{data.theme=document.getElementById('theme').value;data.accent=document.getElementById('accent').value;data.animeStyle=document.getElementById('animeStyle').value;data.pattern=document.getElementById('pattern').checked;data.animations=document.getElementById('animations').checked;save();render();alert('Оформление сохранено!')};
-document.getElementById('clearAll').onclick=()=>{if(confirm('Точно сбросить весь опыт и статистику?')){data={...defaults,xp:0,total:0,fullDays:0,day:today,done:[],items:[],history:{},coins:0,owned:[],avatar:data.avatar,awarded:{},gained:{},stats:{},bonus:null,skin:'',title:'',nickname:data.nickname,animeStyle:data.animeStyle,theme:data.theme,accent:data.accent,pattern:data.pattern,animations:data.animations};save();render();alert('Прогресс сброшен.')}};
-document.getElementById('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='level-up-progress.json';a.click();URL.revokeObjectURL(url)};
-document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{const target=btn.dataset.page;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+target));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b===btn));window.scrollTo({top:0,behavior:data.animations?'smooth':'auto'})}));
-save();render();
-</script>
-<style>
-body:before{opacity:var(--pattern-opacity,.12);transition:opacity .2s}
-.page{animation-duration:var(--animation-duration,.2s)}
-@media(min-width:900px){#scene{opacity:.55}body{padding:64px 0 0}.bottom-nav{top:0;bottom:auto;max-width:none;grid-template-columns:repeat(8,1fr);padding:6px 12px;border:0;border-bottom:1px solid #51404a;border-radius:0}.nav-btn{flex-direction:row;justify-content:center;font-size:13px;padding:10px 4px}}
-</style>
-<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');</script>
-</body></html>
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200"><defs><radialGradient id="g" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="${eye}"/><stop offset=".45" stop-color="${bg}"/><stop offset=
