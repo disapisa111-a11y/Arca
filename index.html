@@ -12,12 +12,14 @@
 body{margin:0;color:var(--ink);font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at 50% -20%,#57252c 0,transparent 48%),linear-gradient(145deg,#111117,#1a1820 60%,#101015);min-height:100vh;padding-bottom:140px}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:repeating-linear-gradient(135deg,transparent 0 22px,#d9b46a 23px 24px,transparent 25px 48px);mask-image:linear-gradient(to bottom,black,transparent 70%)}
 main{position:relative;max-width:760px;margin:auto;padding:18px 14px 28px}
-header{text-align:center;padding:16px 10px 20px;border-bottom:1px solid #73513c;margin-bottom:15px}
+header{text-align:center;position:relative;padding:16px 62px 20px;border-bottom:1px solid #73513c;margin-bottom:15px}
+#friendsShortcut{position:absolute;right:0;top:10px;padding:8px;font-size:12px}
 .kicker{letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font:11px Arial,sans-serif}
 h1{font-size:clamp(30px,7vw,46px);margin:10px 0 6px;letter-spacing:.03em;text-shadow:0 3px 20px #9d323b}
 .subtitle{color:var(--muted);font:13px Arial,sans-serif}
 .panel{background:linear-gradient(145deg,#22212b,#191820);border:1px solid var(--line);border-radius:18px;padding:17px;margin-top:14px;box-shadow:0 12px 32px #0005}
 .panel h2{margin:0 0 14px;font-size:21px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.coach-chat{margin-top:12px}.coach-chat .task{display:block;overflow-wrap:anywhere}.coach-chat .task b{display:block;color:var(--gold);margin-bottom:5px}#coachForm input{flex:1;min-width:0}
 .rank{font-size:25px;color:var(--gold);font-weight:bold}.small{font:13px Arial,sans-serif;color:var(--muted)}
 .track{height:10px;background:#39343d;border-radius:99px;overflow:hidden;margin:13px 0 7px}.fill{height:100%;width:0;background:linear-gradient(90deg,#9d323b,#e4b75d);transition:width .25s}
 .tasks{display:grid;gap:10px}.task{display:flex;gap:12px;align-items:flex-start;padding:13px;background:#121219;border:1px solid #393541;border-radius:12px;font:14px Arial,sans-serif}
@@ -52,7 +54,7 @@ footer{text-align:center;color:#827b7a;font:12px Arial,sans-serif;margin-top:22p
 <body>
 <div id="scene" aria-hidden="true"></div>
 <main>
-<header><div class="kicker">鬼殺隊 · личная подготовка</div><h1>Арка прокачки</h1><div class="subtitle" id="welcome">Каждый день — маленький шаг к мастерству</div></header>
+<header><button type="button" id="friendsShortcut">🤝 Друзья</button><div class="kicker">鬼殺隊 · личная подготовка</div><h1>Арка прокачки</h1><div class="subtitle" id="welcome">Каждый день — маленький шаг к мастерству</div></header>
 
 <section class="page active" id="page-home">
  <section class="panel" id="profile"><button type="button" id="editProfile" aria-label="Изменить профиль">✏️</button>
@@ -136,7 +138,7 @@ footer{text-align:center;color:#827b7a;font:12px Arial,sans-serif;margin-top:22p
  <section class="panel"><h2>ℹ️ О приложении</h2><div class="small">Арка прокачки · личный трекер заданий и прогресса.</div><div class="note">Твой путь — твой темп. Не забывай отдыхать.</div></section>
 </section>
 <section class="page" id="page-game">
- <section class="panel"><h2>Твой тренер</h2><div id="coach"></div></section>
+ <section class="panel"><h2>Твой тренер</h2><div id="coach"><b>🏃 Тренер Данияр</b><div class="small" id="coachMessage">Задай вопрос о тренировках, учёбе, отдыхе или мотивации.</div><div id="coachChat" class="tasks" aria-live="polite"></div><form id="coachForm" class="buttons"><input type="text" id="coachQuestion" maxlength="300" required placeholder="Напиши вопрос тренеру"><button type="submit">Спросить</button></form><div class="note">Данияр работает офлайн и отвечает на частые вопросы готовыми советами.</div></div></section>
  <section class="panel"><div class="row"><div style="font-size:46px" id="petIcon"></div><div style="flex:1"><b id="petName"></b><div class="small">Напарник растёт вместе с рангом</div></div><div class="rank">🪙 <span class="coins">0</span></div></div><div class="small" id="quote" style="margin-top:12px;font-style:italic"></div></section>
  <section class="panel"><div class="row"><h2 id="bossName">👹 Босс дня</h2><span class="small" id="bossHp"></span></div><div class="track"><div class="fill" id="bossBar"></div></div><div class="small" id="bossMsg"></div></section>
 </section>
@@ -287,20 +289,35 @@ function beep(){if(!data.sounds)return;try{const c=new(window.AudioContext||wind
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function elapsed(t){return t.acc+(t.start?Date.now()-t.start:0)}
 function clock(item){const t=timers[item.id]||{acc:0},total=item.min*60;let sec=Math.floor(elapsed(t)/1000);if(total)sec=Math.max(0,total-sec);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
-const dayNames=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const localeCodes=['ru-RU','en-US','kk-KZ','es-ES','zh-CN'],dayNameSets=[
+ ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+ ['Жек','Дүй','Сей','Сәр','Бей','Жұм','Сен'],['dom','lun','mar','mié','jue','vie','sáb'],
+ ['日','一','二','三','四','五','六']
+],languageIndex=()=>Math.max(0,['ru','en','kk','es','zh'].indexOf(localStorage.getItem('arkaLang')));
 function active(x){return !x.days||!x.days.length||x.days.includes(new Date().getDay())}
 function pickBonus(){const tasks=data.items.filter(x=>x.type==='task'&&active(x));if(data.bonus&&tasks.some(x=>x.id===data.bonus))return;const free=tasks.filter(x=>!data.done.includes(x.id));data.bonus=free.length?free[Math.floor(Math.random()*free.length)].id:null;save()}
 function reward(x){return (x.xp||20)*(x.id===data.bonus?2:1)}
 function renderItems(){
  pickBonus();
- $('tasks').innerHTML=data.items.length?data.items.map(x=>{if(!active(x))return `<div class="task item off" data-id="${x.id}"><span>${esc(x.name)} · ${x.days.map(d=>dayNames[d]).join(', ')}</span><div class="tools"><button type="button" class="edit" aria-label="Изменить">✎</button><button type="button" class="del" aria-label="Удалить">✕</button></div></div>`;const done=data.done.includes(x.id),run=timers[x.id]&&timers[x.id].start,name=esc(x.name);
-  return `<div class="task item ${done?'done':''} ${x.type==='rest'?'rest-item':''}" data-id="${x.id}"><div class="item-top"><label>${x.type==='task'?`<input type="checkbox" ${done?'checked':''}><span>${name}${x.once?' (разовое)':''} <small style="color:var(--gold)">+${reward(x)} XP${x.id===data.bonus?' 🎲 x2':''}</small></span>`:`<span>🌿 ${name}</span>`}</label></div>${x.timer===false?'':`<div class="timer"><b>${clock(x)}</b><button type="button" class="go">${run?'Пауза':'Старт'}</button><button type="button" class="zero">Заново</button></div>`}<div class="tools"><button type="button" class="up" aria-label="Выше">↑</button><button type="button" class="down" aria-label="Ниже">↓</button><button type="button" class="edit" aria-label="Изменить">✎</button><button type="button" class="del" aria-label="Удалить">✕</button></div></div>`}).join(''):'<div class="small">Пока пусто. Добавь своё первое задание или отдых.</div>';
+ $('tasks').innerHTML=data.items.length?data.items.map(x=>{if(!active(x))return `<div class="task item off" data-id="${x.id}"><span><span data-user-text>${esc(x.name)}</span> · ${x.days.map(d=>dayNameSets[languageIndex()][d]).join(', ')}</span><div class="tools"><button type="button" class="edit" aria-label="Изменить">✎</button><button type="button" class="del" aria-label="Удалить">✕</button></div></div>`;const done=data.done.includes(x.id),run=timers[x.id]&&timers[x.id].start,name=esc(x.name);
+  return `<div class="task item ${done?'done':''} ${x.type==='rest'?'rest-item':''}" data-id="${x.id}"><div class="item-top"><label>${x.type==='task'?`<input type="checkbox" ${done?'checked':''}><span><span data-user-text>${name}</span>${x.once?' (разовое)':''} <small style="color:var(--gold)">+${reward(x)} XP${x.id===data.bonus?' 🎲 x2':''}</small></span>`:`<span>🌿 <span data-user-text>${name}</span></span>`}</label></div>${x.timer===false?'':`<div class="timer"><b>${clock(x)}</b><button type="button" class="go">${run?'Пауза':'Старт'}</button><button type="button" class="zero">Заново</button></div>`}<div class="tools"><button type="button" class="up" aria-label="Выше">↑</button><button type="button" class="down" aria-label="Ниже">↓</button><button type="button" class="edit" aria-label="Изменить">✎</button><button type="button" class="del" aria-label="Удалить">✕</button></div></div>`}).join(''):'<div class="small">Пока пусто. Добавь своё первое задание или отдых.</div>';
 }
 function renderBoss(){
- const tasks=data.items.filter(x=>x.type==='task'&&active(x)),pts=x=>x.xp||20,max=tasks.reduce((a,x)=>a+pts(x),0),left=tasks.filter(x=>!data.done.includes(x.id)).reduce((a,x)=>a+pts(x),0);
- const names=['Демон Лени','Повелитель «Потом»','Тень Прокрастинации','Дух Дивана','Страж Отговорок','Король Усталости','Пожиратель Времени'],name=names[new Date().getDay()];
- $('bossName').textContent=(max&&!left?'🏆 ':'👹 ')+name;$('bossHp').textContent=max?'HP '+left+'/'+max:'';$('bossBar').style.width=(max?left/max*100:0)+'%';
- $('bossMsg').textContent=!max?'Добавь задания, чтобы вызвать босса.':left?'Каждое выполненное задание наносит урон.':'Босс побеждён! День засчитан.';
+ const thresholds=[35,100,200,500,1000],xp=Math.max(0,Number(data.xp)||0),nextIndex=thresholds.findIndex(n=>xp<n),index=nextIndex<0?thresholds.length-1:nextIndex,previous=index?thresholds[index-1]:0,target=thresholds[index],defeated=xp>=1000;
+ const bosses=[
+  ['Демон Лени','Сонный демон','Тень Прокрастинации','Дух Дивана','Повелитель Отговорок'],
+  ['Demon of Laziness','Sleepy Demon','Shadow of Procrastination','Couch Spirit','Master of Excuses'],
+  ['Жалқаулық демоны','Ұйқы демоны','Кейінге қалдыру көлеңкесі','Диван рухы','Сылтау әміршісі'],
+  ['Demonio de la pereza','Demonio dormilón','Sombra de la procrastinación','Espíritu del sofá','Señor de las excusas'],
+  ['懒惰恶魔','瞌睡恶魔','拖延之影','沙发之灵','借口之王']
+ ][Math.max(0,['ru','en','kk','es','zh'].indexOf(localStorage.getItem('arkaLang')))];
+ const progress=defeated?target:Math.min(target,Math.max(0,xp-previous)),remaining=Math.max(0,target-progress);
+ $('bossName').textContent=(defeated?'🏆 ':'👹 ')+`${['Босс','Boss','Босс','Jefe','首领'][Math.max(0,['ru','en','kk','es','zh'].indexOf(localStorage.getItem('arkaLang')))]} ${index+1}/5 · ${bosses[index]}`;
+ $('bossHp').textContent=`${progress}/${target} XP`;
+ $('bossBar').style.width=(progress/target*100)+'%';
+ $('bossMsg').textContent=defeated
+  ?['Все 5 боссов побеждены! Отличная работа.','All 5 bosses defeated! Great work.','Барлық 5 босс жеңілді! Жарайсың.','¡Has derrotado a los 5 jefes! Buen trabajo.','已击败全部 5 个首领！做得好。'][Math.max(0,['ru','en','kk','es','zh'].indexOf(localStorage.getItem('arkaLang')))]
+  :['Набери ещё '+remaining+' XP, чтобы победить босса.','Earn '+remaining+' more XP to defeat this boss.','Боссты жеңу үшін тағы '+remaining+' XP жина.','Gana '+remaining+' XP más para derrotar al jefe.','再获得 '+remaining+' XP 即可击败首领。'][Math.max(0,['ru','en','kk','es','zh'].indexOf(localStorage.getItem('arkaLang')))];
 }
 const goods=[['skin','sakura','🌸 Фон «Сакура»',50,'linear-gradient(160deg,#4a1f38,#160d18)'],['skin','ocean','🌊 Фон «Океан»',80,'linear-gradient(160deg,#0f4050,#071016)'],['skin','galaxy','🌌 Фон «Галактика»',150,'linear-gradient(160deg,#35236b,#0a0818)'],['title','fighter','🥊 Титул «Боец»',40],['title','master','🗡️ Титул «Мастер клинка»',100],['title','legend','👑 Титул «Легенда»',250]];
 function renderExtras(){
@@ -314,6 +331,78 @@ function renderExtras(){
 }
 $('shop').onclick=e=>{const btn=e.target.closest('[data-buy]');if(!btn)return;const [kind,id,,price]=goods.find(g=>g[1]===btn.dataset.buy);
  if(!data.owned.includes(id)){if(data.coins<price)return;data.coins-=price;data.owned.push(id)}data[kind]=data[kind]===id?'':id;save();render()};
+function coachReply(question){
+ const lang=['ru','en','kk','es','zh'].indexOf(localStorage.getItem('arkaLang')),i=lang<0?0:lang,q=question.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const answers=[
+   [/болит|боль|плохо|травм|pain|hurt|injur|ауыр|жарақат|duele|dolor|lesion|疼|痛|受伤/i,[
+    'Если появилась боль или плохое самочувствие — остановись и отдохни. Не тренируйся через боль; при необходимости расскажи взрослому или обратись к врачу.',
+    'If you feel pain or unwell, stop and rest. Do not exercise through pain; tell a trusted adult or contact a health professional if needed.',
+    'Ауырсыну не өзіңді жайсыз сезінсең, тоқтап демал. Ауырсынумен жаттықпа; қажет болса, сенімді ересекке айт немесе дәрігерге жүгін.',
+    'Si sientes dolor o malestar, para y descansa. No entrenes con dolor; si hace falta, cuéntaselo a un adulto de confianza o consulta a un profesional.',
+    '如果感到疼痛或不适，请停止并休息。不要忍痛锻炼；必要时告诉可信任的成年人或咨询医生。'
+   ]],
+   [/устал|лень|мотивац|не хочу|tired|lazy|motivat|шарша|жалқау|cansad|pereza|疲惫|不想/i,[
+    'Сделай самый маленький шаг: 5 минут лёгкого занятия. Если ты действительно устал — отдых тоже часть плана.',
+    'Take one tiny step: try five minutes of something easy. If you are truly tired, resting is part of the plan too.',
+    'Ең кішкентай қадамнан баста: жеңіл іспен 5 минут айналыс. Шынымен шаршасаң, демалыс та жоспардың бөлігі.',
+    'Da un pequeño paso: prueba cinco minutos de algo sencillo. Si estás realmente cansado, descansar también es parte del plan.',
+    '先迈出很小的一步：轻松做五分钟。如果真的累了，休息也是计划的一部分。'
+   ]],
+   [/трен|упражн|спорт|сил|мышц|workout|exercise|train|жаттығ|спорт|ejercicio|entren|运动|锻炼/i,[
+    'Начни с лёгкой разминки, выбери комфортную нагрузку и следи за техникой. Увеличивай нагрузку постепенно и прекращай, если что-то болит.',
+    'Start with a gentle warm-up, choose a comfortable effort, and focus on form. Increase intensity gradually and stop if anything hurts.',
+    'Жеңіл қыздырудан баста, өзіңе қолайлы жүктемені таңда және техникаға мән бер. Қарқынды біртіндеп арттыр; ауырсынса тоқта.',
+    'Empieza con un calentamiento suave, elige un esfuerzo cómodo y cuida la técnica. Aumenta la intensidad poco a poco y para si algo duele.',
+    '先轻柔热身，选择舒适的强度并注意动作。循序渐进增加强度；如果疼痛就停止。'
+   ]],
+   [/уч|урок|домаш|экзам|study|homework|exam|оқу|сабақ|estudi|tarea|examen|学习|作业|考试/i,[
+    'Попробуй 25 минут спокойно позаниматься, затем сделай 5 минут перерыва. Убери телефон и начни с одного небольшого задания.',
+    'Try studying calmly for 25 minutes, then take a 5-minute break. Put your phone away and start with one small task.',
+    '25 минут тыныш оқып, кейін 5 минут үзіліс жасап көр. Телефонды қойып, бір шағын тапсырмадан баста.',
+    'Estudia con calma durante 25 minutos y luego descansa 5. Aparta el móvil y empieza con una tarea pequeña.',
+    '试着专心学习25分钟，然后休息5分钟。把手机放远，从一项小任务开始。'
+   ]],
+   [/план|врем|распис|успеть|plan|time|schedule|жоспар|уақыт|horario|tiempo|计划|时间|安排/i,[
+    'Выбери одно главное дело и раздели его на небольшие шаги. Запланируй короткий перерыв и оставь время на сон.',
+    'Choose one priority and break it into small steps. Schedule a short break and leave enough time for sleep.',
+    'Бір маңызды істі таңдап, оны шағын қадамдарға бөл. Қысқа үзіліс жоспарлап, ұйқыға уақыт қалдыр.',
+    'Elige una prioridad y divídela en pasos pequeños. Programa una pausa breve y deja tiempo suficiente para dormir.',
+    '选一件最重要的事，把它拆成小步骤。安排短暂休息，并留出充足睡眠时间。'
+   ]],
+   [/отдых|сон|спать|перерыв|rest|sleep|break|демал|ұйқы|descans|dormir|休息|睡觉/i,[
+    'Отдохни, попей воды и постарайся выспаться. Отдых помогает восстановиться; не нужно тренироваться каждый день без пауз.',
+    'Rest, drink water, and try to get enough sleep. Recovery matters; you do not need to exercise every day without breaks.',
+    'Демал, су ішіп, жеткілікті ұйықтауға тырыс. Қалпына келу маңызды; күн сайын үзіліссіз жаттығу қажет емес.',
+    'Descansa, bebe agua e intenta dormir lo suficiente. Recuperarse importa; no hace falta entrenar todos los días sin pausas.',
+    '休息、喝水并尽量睡够。恢复很重要，不需要每天不间断锻炼。'
+   ]],
+   [/еда|пит|вод|есть|food|eat|water|nutrition|тамақ|су|comida|agua|aliment|饮食|喝水|吃/i,[
+    'Пей воду по жажде и ешь обычную разнообразную пищу. Не нужны жёсткие диеты или добавки; за советами по питанию обратись к взрослому или специалисту.',
+    'Drink when thirsty and eat a varied, balanced diet. Avoid strict diets or supplements; ask a trusted adult or professional for nutrition advice.',
+    'Шөлдегенде су ішіп, әртүрлі пайдалы тағам же. Қатаң диета мен қоспалар қажет емес; тамақтану туралы ересекке не маманға сұра.',
+    'Bebe cuando tengas sed y come alimentos variados y equilibrados. Evita dietas estrictas o suplementos; consulta a un adulto o profesional.',
+    '口渴时喝水，饮食保持多样均衡。避免严格节食或补剂；营养问题请咨询可信任的成年人或专业人士。'
+   ]]
+  ];
+ const responses=[
+  ['Я офлайн и отвечаю на частые вопросы готовыми советами. Спроси меня про тренировку, учёбу, отдых, план или мотивацию.','I work offline and use prepared advice. Ask me about exercise, studying, rest, planning, or motivation.','Мен офлайн жұмыс істеймін және дайын кеңестер беремін. Жаттығу, оқу, демалыс, жоспар немесе ынта туралы сұра.','Estoy sin conexión y doy consejos preparados. Pregúntame sobre ejercicio, estudio, descanso, planificación o motivación.','我现在离线，只能提供预设建议。可以问我运动、学习、休息、计划或动力。'],
+  ['Вопрос тренеру','Question for the coach','Жаттықтырушыға сұрақ','Pregunta para el entrenador','问教练'],
+  ['Ответ Данияра','Daniyar’s answer','Даниярдың жауабы','Respuesta de Daniyar','达尼亚尔的回答']
+ ];
+ const found=answers.find(([pattern])=>pattern.test(q));
+ return {answer:found?found[1][i]:responses[0][i],labels:[responses[1][i],responses[2][i]]};
+}
+$('coachForm').onsubmit=e=>{
+ e.preventDefault();
+ const input=$('coachQuestion'),question=input.value.trim();
+ if(!question)return;
+ const {answer,labels}=coachReply(question),chat=$('coachChat');
+ for(const [label,text] of [[labels[0],question],[labels[1],answer]]){
+  const row=document.createElement('div'),strong=document.createElement('b'),body=document.createElement('div');
+  row.className='task';strong.textContent=label;body.textContent=text;row.append(strong,body);chat.append(row);
+ }
+ input.value='';chat.scrollIntoView({block:'end',behavior:'smooth'});
+};
 function scene(key,i){
  const c={demon:['#ffd9d0','#c58cf0','#ff7a4d'],solo:['#6f8cff','#b06cff','#35e0d0'],naruto:['#ff9a3d','#ff4d5e','#4db8ff'],jujutsu:['#a45cff','#35c8ff','#ff3d68'],onepiece:['#8fe8ff','#ffd25a','#ff6b6b']}[key][i];
  const dots=Array.from({length:60},(_,n)=>`<circle cx="${(n*137)%800}" cy="${(n*89)%600}" r="${1+n%3}"/>`).join('');
@@ -331,8 +420,7 @@ function renderHero2(){
  const leagues=[[0,'🥉 Бронза'],[200,'🥈 Серебро'],[500,'🥇 Золото'],[1000,'💠 Платина'],[2000,'💎 Алмаз'],[4000,'👑 Мастер']];
  $('league').textContent='Лига: '+leagues.filter(x=>data.xp>=x[0]).pop()[1];
  $('body').innerHTML=`<svg viewBox="0 0 120 190" width="150" role="img" aria-label="Фигура героя" style="display:block;margin:0 auto 10px" fill="#e1b45c" stroke="#e1b45c" stroke-linecap="round"><circle cx="60" cy="24" r="16" stroke="#6fc8ff" stroke-width="${v('int')/4}"/><path d="M${60-w/2} 48H${60+w/2}L72 108H48Z" stroke-width="6" stroke-linejoin="round"/><path d="M${60-w/2} 52L${40-w/2} 104M${60+w/2} 52L${80+w/2} 104" stroke-width="${a}"/><path d="M52 112L44 178M68 112L76 178" stroke-width="${l}"/></svg>`;
- const t=[['🥋 Тренер Арман','Начни с разминки, потом бери силу. Техника важнее количества.'],['📚 Наставница Аяна','Учись 25 минут, потом отдохни 5. Телефон убери подальше.'],['🏃 Тренер Данияр','Держи ровный темп и пей воду. Отдых тоже тренировка.']][new Date().getDay()%3];
- $('coach').innerHTML=`<b>${t[0]}</b><div class="small">${t[1]}</div>`;
+ $('coachMessage').textContent='Задай вопрос о тренировках, учёбе, отдыхе или мотивации.';
 }
 function renderHero(){
  $('heroStats').innerHTML=[['str','💪 Сила'],['int','🧠 Ум'],['end','❤️ Выносливость']].map(([k,n])=>{const v=Number(data.stats[k])||0;return `<div style="margin-bottom:12px"><div class="row"><b>${n}</b><span class="small">ур. ${Math.floor(v/10)+1} · ${v} очк.</span></div><div class="track"><div class="fill" style="width:${v%10*10}%"></div></div></div>`}).join('');
@@ -350,7 +438,7 @@ $('homeNick').onchange=()=>{data.nickname=$('homeNick').value.trim();save();rend
 $('photoBtn').onclick=()=>$('photo').click();
 $('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
  img.onload=()=>{const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=160;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,160,160);URL.revokeObjectURL(url);setAvatar(c.toDataURL('image/jpeg',.85))};
- img.onerror=()=>{URL.revokeObjectURL(url);alert('Не получилось открыть фото. Выбери другое.')};img.src=url};
+ img.onerror=()=>{URL.revokeObjectURL(url);alert(window.appText('Не получилось открыть фото. Выбери другое.'))};img.src=url};
 function countDay(){const tasks=data.items.filter(x=>x.type==='task'&&active(x)),full=tasks.length>0&&tasks.every(x=>data.done.includes(x.id));if(full)data.history[today]=true;else delete data.history[today];if(full&&data.countedDay!==today){data.fullDays++;data.countedDay=today}else if(!full&&data.countedDay===today){data.fullDays=Math.max(0,data.fullDays-1);data.countedDay=''}}
 let adding='task',editing=null;
 function openForm(type,item){adding=type;editing=item?item.id:null;const task=type==='task';$('addForm').hidden=false;
@@ -370,23 +458,23 @@ $('addForm').onsubmit=e=>{e.preventDefault();const name=$('itemName').value.trim
 function celebrate(before){const ranks=getRanks(),lv=v=>Math.min(ranks.length-1,Math.floor(v/100));if(lv(data.xp)>lv(before)){$('partyRank').textContent=ranks[lv(data.xp)];$('party').hidden=false}}
 $('partyClose').onclick=()=>$('party').hidden=true;
 function renderCalendar(){
- const d=new Date(),y=d.getFullYear(),m=d.getMonth(),key=x=>x.toLocaleDateString('sv-SE');
- let cells=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(w=>`<span class="gap">${w}</span>`).join('')+'<span class="gap"></span>'.repeat((new Date(y,m,1).getDay()+6)%7);
+ const d=new Date(),y=d.getFullYear(),m=d.getMonth(),key=x=>x.toLocaleDateString('sv-SE'),week=dayNameSets[languageIndex()],locale=localeCodes[languageIndex()];
+ let cells=[...week.slice(1),''].map(w=>`<span class="gap">${w}</span>`).join('')+'<span class="gap"></span>'.repeat((new Date(y,m,1).getDay()+6)%7);
  for(let i=1;i<=new Date(y,m+1,0).getDate();i++){const k=key(new Date(y,m,i));cells+=`<span class="${data.history[k]?'full':''} ${k===today?'now':''}">${i}</span>`}
- $('calendar').innerHTML=cells;$('monthName').textContent=d.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+ $('calendar').innerHTML=cells;$('monthName').textContent=d.toLocaleDateString(locale,{month:'long',year:'numeric'});
  const c=new Date(y,m,d.getDate());if(!data.history[key(c)])c.setDate(c.getDate()-1);let n=0;while(data.history[key(c)]){n++;c.setDate(c.getDate()-1)}
  $('streak').textContent=$('streakHome').textContent=n;
 }
 $('importData').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
  try{const raw=JSON.parse(await file.text());if(!raw||!Array.isArray(raw.items))throw 0;
-  if(!confirm('Заменить текущий прогресс данными из файла?'))return;
+  if(!confirm(window.appText('Заменить текущий прогресс данными из файла?')))return;
   data={...defaults,...raw,history:raw.history||{}};
   ['xp','total','fullDays'].forEach(k=>data[k]=Number(data[k])||0);
   data.items=raw.items.map(x=>({...x,id:Number(x.id),min:Number(x.min)||0,xp:Number(x.xp)||0}));
   data.done=(Array.isArray(raw.done)?raw.done:[]).map(Number);
-  Object.keys(timers).forEach(k=>delete timers[k]);rollover();save();render();alert('Прогресс загружен!');
- }catch(err){alert('Не получилось прочитать файл. Выбери файл, который был экспортирован из приложения.')}};
+  Object.keys(timers).forEach(k=>delete timers[k]);rollover();save();render();alert(window.appText('Прогресс загружен!'));
+ }catch(err){alert(window.appText('Не получилось прочитать файл. Выбери файл, который был экспортирован из приложения.'))}};
 $('tasks').addEventListener('change',e=>{const id=Number(e.target.closest('[data-id]').dataset.id),item=data.items.find(x=>x.id===id),was=data.done.includes(id),before=data.xp;
  if(e.target.checked&&!was){const pts=reward(item);data.awarded[id]=pts;if(item.stat){data.gained[id]=item.stat;data.stats[item.stat]=(data.stats[item.stat]||0)+1}data.done.push(id);data.xp+=pts;data.coins+=15;data.total++;beep()}
  else if(!e.target.checked&&was){const pts=data.awarded[id]||item.xp||20;delete data.awarded[id];const st=data.gained[id];if(st){data.stats[st]=Math.max(0,(data.stats[st]||0)-1);delete data.gained[id]}data.done=data.done.filter(x=>x!==id);data.xp=Math.max(0,data.xp-pts);data.coins-=15;data.total=Math.max(0,data.total-1)}
@@ -400,13 +488,14 @@ $('tasks').addEventListener('click',e=>{const btn=e.target.closest('button');if(
  renderItems()});
 setInterval(()=>data.items.forEach(x=>{const t=timers[x.id];if(!t||!t.start)return;const row=document.querySelector(`#tasks [data-id="${x.id}"]`);if(x.min&&elapsed(t)>=x.min*60000){t.acc=x.min*60000;t.start=0;data.timersDone=(data.timersDone||0)+1;save();beep();if(navigator.vibrate)navigator.vibrate(400);render();return}if(row)row.querySelector('.timer b').textContent=clock(x)}),250);
 document.getElementById('showRanks').onclick=()=>{const p=document.getElementById('ranksPanel'),open=p.style.display==='none';p.style.display=open?'block':'none';document.getElementById('showRanks').setAttribute('aria-expanded',String(open));document.getElementById('showRanks').textContent=open?'Скрыть ранги':'⚔️ Посмотреть все ранги'};
-document.getElementById('reset').onclick=()=>{if(data.confirmReset&&!confirm('Сбросить задания на сегодня?'))return;if(data.countedDay===today)data.fullDays=Math.max(0,data.fullDays-1);data.done=[];data.awarded={};data.gained={};data.countedDay='';delete data.history[today];Object.keys(timers).forEach(k=>delete timers[k]);save();render()};
-document.getElementById('saveSettings').onclick=()=>{data.nickname=document.getElementById('nickname').value.trim();data.sounds=document.getElementById('sounds').checked;data.confirmReset=document.getElementById('confirmReset').checked;data.hints=document.getElementById('hints').checked;save();render();alert('Настройки сохранены!')};
+document.getElementById('reset').onclick=()=>{if(data.confirmReset&&!confirm(window.appText('Сбросить задания на сегодня?')))return;if(data.countedDay===today)data.fullDays=Math.max(0,data.fullDays-1);data.done=[];data.awarded={};data.gained={};data.countedDay='';delete data.history[today];Object.keys(timers).forEach(k=>delete timers[k]);save();render()};
+document.getElementById('saveSettings').onclick=()=>{data.nickname=document.getElementById('nickname').value.trim();data.sounds=document.getElementById('sounds').checked;data.confirmReset=document.getElementById('confirmReset').checked;data.hints=document.getElementById('hints').checked;save();render();alert(window.appText('Настройки сохранены!'))};
 ['theme','accent','animeStyle'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{data.theme=document.getElementById('theme').value;data.accent=document.getElementById('accent').value;data.animeStyle=document.getElementById('animeStyle').value;applyAppearance();}));
-document.getElementById('saveAppearance').onclick=()=>{data.theme=document.getElementById('theme').value;data.accent=document.getElementById('accent').value;data.animeStyle=document.getElementById('animeStyle').value;data.pattern=document.getElementById('pattern').checked;data.animations=document.getElementById('animations').checked;save();render();alert('Оформление сохранено!')};
-document.getElementById('clearAll').onclick=()=>{if(confirm('Точно сбросить весь опыт и статистику?')){data={...defaults,xp:0,total:0,fullDays:0,day:today,done:[],items:[],history:{},coins:0,owned:[],avatar:data.avatar,awarded:{},gained:{},stats:{},bonus:null,skin:'',title:'',nickname:data.nickname,animeStyle:data.animeStyle,theme:data.theme,accent:data.accent,pattern:data.pattern,animations:data.animations};save();render();alert('Прогресс сброшен.')}};
+document.getElementById('saveAppearance').onclick=()=>{data.theme=document.getElementById('theme').value;data.accent=document.getElementById('accent').value;data.animeStyle=document.getElementById('animeStyle').value;data.pattern=document.getElementById('pattern').checked;data.animations=document.getElementById('animations').checked;save();render();alert(window.appText('Оформление сохранено!'))};
+document.getElementById('clearAll').onclick=()=>{if(confirm(window.appText('Точно сбросить весь опыт и статистику?'))){data={...defaults,xp:0,total:0,fullDays:0,day:today,done:[],items:[],history:{},coins:0,owned:[],avatar:data.avatar,awarded:{},gained:{},stats:{},bonus:null,skin:'',title:'',nickname:data.nickname,animeStyle:data.animeStyle,theme:data.theme,accent:data.accent,pattern:data.pattern,animations:data.animations};save();render();alert(window.appText('Прогресс сброшен.'))}};
 document.getElementById('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='level-up-progress.json';a.click();URL.revokeObjectURL(url)};
 document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{const target=btn.dataset.page;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+target));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b===btn));window.scrollTo({top:0,behavior:data.animations?'smooth':'auto'})}));
+$('friendsShortcut').onclick=()=>{document.querySelector('[data-page="achievements"]').click();setTimeout(()=>$('friendsPanel').scrollIntoView({block:'start',behavior:'smooth'}),100)};
 save();render();
 </script>
 <style>
@@ -456,21 +545,265 @@ body:before{opacity:var(--pattern-opacity,.12);transition:opacity .2s}
 Платина|Platinum|Платина|Platino|铂金
 Алмаз|Diamond|Алмаз|Diamante|钻石
 Мастер|Master|Шебер|Maestro|大师
-Язык|Language|Тіл|Idioma|语言`.split('\n').map(l=>{const a=l.split('|');return[a[0].toLowerCase(),a]})),L=['ru','en','kk','es','zh'];
+Язык|Language|Тіл|Idioma|语言
+личная подготовка|personal training|жеке дайындық|entrenamiento personal|个人训练
+Пн|Mon|Дс|lun|周一
+Вт|Tue|Сс|mar|周二
+Ср|Wed|Ср|mié|周三
+Чт|Thu|Бс|jue|周四
+Пт|Fri|Жм|vie|周五
+Сб|Sat|Сб|sáb|周六
+Вс|Sun|Жс|dom|周日
+Вариант оформления выбранного аниме|Theme variant for the selected anime|Таңдалған анименің безендіру нұсқасы|Variante de diseño del anime seleccionado|所选动漫的主题样式
+Цвет акцента|Accent color|Екпін түсі|Color de acento|强调色
+Стиль аниме|Anime style|Аниме стилі|Estilo de anime|动漫风格
+У каждого аниме свои ранги, цвета и оформление интерфейса.|Each anime has its own ranks, colors, and interface theme.|Әр анименің өз дәрежелері, түстері және интерфейс көрінісі бар.|Cada anime tiene sus rangos, colores y diseño propios.|每部动漫都有自己的等级、颜色和界面主题。
+Декоративный узор|Decorative pattern|Сәндік өрнек|Patrón decorativo|装饰图案
+Показывать узор на фоне приложения|Show a pattern in the app background|Қолданба фонында өрнек көрсету|Mostrar un patrón en el fondo|在应用背景显示图案
+Анимация страниц|Page animations|Бет анимациясы|Animaciones de página|页面动画
+Плавное переключение между разделами|Smooth transitions between sections|Бөлімдер арасында бірқалыпты ауысу|Transiciones suaves entre secciones|页面切换动画
+Клинок, рассекающий демонов|Demon Slayer|Жын өлтіруші|Guardianes de la noche|鬼灭之刃
+Прокачка в одиночку|Solo Leveling|Жалғыз деңгей көтеру|Solo Leveling|我独自升级
+Наруто|Naruto|Наруто|Naruto|火影忍者
+Магическая битва|Jujutsu Kaisen|Дзюдзюцу Кайсен|Jujutsu Kaisen|咒术回战
+Ван-Пис|One Piece|Ван-Пис|One Piece|海贼王
+Теневое подземелье|Shadow Dungeon|Көлеңке зынданы|Mazmorra de sombras|暗影地牢
+Фиолетовые врата|Purple Gate|Күлгін қақпа|Portal morado|紫色之门
+Синее пробуждение|Blue Awakening|Көк ояну|Despertar azul|蓝色觉醒
+Деревня Листа|Hidden Leaf Village|Жасырын Жапырақ ауылы|Aldea de la Hoja|木叶村
+Красная луна|Red Moon|Қызыл ай|Luna roja|红月
+Синяя чакра|Blue Chakra|Көк чакра|Chakra azul|蓝色查克拉
+Ночная охота|Night Hunt|Түнгі аңшылық|Caza nocturna|夜间狩猎
+Цветение глицинии|Wisteria Bloom|Вистерия гүлдеуі|Floración de glicinas|紫藤花开
+Алое солнце|Scarlet Sun|Алқызыл күн|Sol escarlata|绯红之日
+Проклятая энергия|Cursed Energy|Қарғыс энергиясы|Energía maldita|咒力
+Токийская ночь|Tokyo Night|Токио түні|Noche de Tokio|东京之夜
+Чёрная вспышка|Black Flash|Қара жарқыл|Destello negro|黑闪
+Гранд Лайн|Grand Line|Гранд Лайн|Grand Line|伟大航路
+Золотой порт|Golden Port|Алтын айлақ|Puerto dorado|黄金港
+Пиратский флаг|Pirate Flag|Қарақшы туы|Bandera pirata|海盗旗
+Сбросить задания на сегодня?|Reset today's tasks?|Бүгінгі тапсырмалар өшірілсін бе?|¿Reiniciar las tareas de hoy?|重置今日任务吗？
+Точно сбросить весь опыт и статистику?|Are you sure you want to reset all XP and stats?|Барлық XP мен статистиканы өшіруге сенімдісің бе?|¿Seguro que quieres reiniciar XP y estadísticas?|确定要重置全部经验和统计吗？
+Не получилось открыть фото. Выбери другое.|Couldn't open the photo. Choose another one.|Суретті ашу мүмкін болмады. Басқасын таңда.|No se pudo abrir la foto. Elige otra.|无法打开照片，请选择其他照片。
+Заменить текущий прогресс данными из файла?|Replace current progress with data from the file?|Ағымдағы прогресті файлдағы деректермен ауыстыру керек пе?|¿Reemplazar el progreso actual con el archivo?|用文件中的数据替换当前进度吗？
+Прогресс загружен!|Progress imported!|Прогресс жүктелді!|¡Progreso importado!|进度已导入！
+Не получилось прочитать файл. Выбери файл, который был экспортирован из приложения.|Couldn't read the file. Choose one exported from the app.|Файлды оқу мүмкін болмады. Қолданбадан экспортталған файлды таңда.|No se pudo leer el archivo. Elige uno exportado desde la app.|无法读取文件，请选择从应用导出的文件。
+Настройки сохранены!|Settings saved!|Баптаулар сақталды!|¡Ajustes guardados!|设置已保存！
+Оформление сохранено!|Appearance saved!|Көрініс сақталды!|¡Apariencia guardada!|外观已保存！
+Прогресс сброшен.|Progress reset.|Прогресс өшірілді.|Progreso reiniciado.|进度已重置。
+Русский|Русский|Орысша|Ruso|俄语
+English|English|Ағылшынша|Inglés|英语
+Қазақша|Kazakh|Қазақша|Kazajo|哈萨克语
+Español|Spanish|Испанша|Español|西班牙语
+中文|Chinese|Қытайша|Chino|中文
+Золотой|Gold|Алтын|Dorado|金色
+Красный|Red|Қызыл|Rojo|红色
+Голубой|Light blue|Көгілдір|Celeste|浅蓝色
+Зелёный|Green|Жасыл|Verde|绿色
+Фиолетовый|Purple|Күлгін|Morado|紫色
+Стиль 1|Style 1|1-стиль|Estilo 1|风格 1
+Стиль 2|Style 2|2-стиль|Estilo 2|风格 2
+Стиль 3|Style 3|3-стиль|Estilo 3|风格 3
+🥚|🥚|🥚|🥚|🥚
+Яйцо|Egg|Жұмыртқа|Huevo|蛋
+Птенец|Hatchling|Балапан|Polluelo|雏鸟
+Цыплёнок-ученик|Apprentice chick|Балапан шәкірт|Pollito aprendiz|学徒小鸡
+Лисёнок|Fox cub|Түлкішек|Zorrito|小狐狸
+Волк|Wolf|Қасқыр|Lobo|狼
+Дракон|Dragon|Айдаһар|Dragón|龙
+Напарник растёт вместе с рангом|Your companion grows with your rank|Серігің дәрежеңмен бірге өседі|Tu compañero crece contigo|伙伴会随等级成长
+Маленький шаг сегодня лучше большого «потом».|A small step today beats a big “later.”|Бүгінгі кішкентай қадам кейінгі үлкен қадамнан жақсы.|Un pequeño paso hoy vale más que uno grande después.|今天迈出一小步，胜过以后迈出一大步。
+Ты уже открыл приложение. Это начало.|You already opened the app. That's a start.|Қолданбаны аштың — бұл бастама.|Ya abriste la app. Ese es el comienzo.|你已经打开应用，这就是开始。
+Мидзуното|Mizunoto|Мизуното|Mizunoto|水之呼吸癸
+Мидзуноэ|Mizunoe|Мизуноэ|Mizunoe|水之呼吸壬
+Каното|Kanoto|Каното|Kanoto|金之呼吸癸
+Каноэ|Kanoe|Каноэ|Kanoe|金之呼吸壬
+Цутиното|Tsuchinoto|Цучиното|Tsuchinoto|土之呼吸癸
+Цутиноэ|Tsuchinoe|Цучиноэ|Tsuchinoe|土之呼吸壬
+Хиното|Hinoto|Хиното|Hinoto|火之呼吸癸
+Хиноэ|Hinoe|Хиноэ|Hinoe|火之呼吸壬
+Киното|Kinoto|Киното|Kinoto|木之呼吸癸
+Киноэ|Kinoe|Киноэ|Kinoe|木之呼吸壬
+ХАШИРА|Hashira|Хашира|Hashira|柱
+Генин|Genin|Генин|Genin|下忍
+Тюнин|Chunin|Тюнин|Chunin|中忍
+Дзёнин|Jonin|Джонин|Jonin|上忍
+Хокаге|Hokage|Хокаге|Hokage|火影
+Ученик академии|Academy student|Академия оқушысы|Estudiante de academia|忍者学校学生
+Национального уровня|National level|Ұлттық деңгей|Nivel nacional|国家级
+Начинающий пират|Rookie pirate|Жас қарақшы|Pirata novato|新手海贼
+Матрос|Sailor|Теңізші|Marinero|水手
+Офицер|Officer|Офицер|Oficial|干部
+Капитан|Captain|Капитан|Capitán|船长
+Супернова|Supernova|Супернова|Supernova|超新星
+Император моря|Emperor of the Sea|Теңіз императоры|Emperador del mar|海上皇帝
+4-й уровень|Grade 4|4-дәреже|Grado 4|四级
+3-й уровень|Grade 3|3-дәреже|Grado 3|三级
+2-й уровень|Grade 2|2-дәреже|Grado 2|二级
+1-й уровень|Grade 1|1-дәреже|Grado 1|一级
+Особый 1-й уровень|Special Grade 1|Арнайы 1-дәреже|Grado especial 1|特级一级
+Особый уровень|Special Grade|Арнайы дәреже|Grado especial|特级
+← ТВОЙ РАНГ|← YOUR RANK|← СЕНІҢ ДӘРЕЖЕҢ|← TU RANGO|← 你的等级
+Титул «Боец»|“Fighter” title|«Жауынгер» атағы|Título «Luchador»|“战士”称号
+Титул «Мастер клинка»|“Blade Master” title|«Қылыш шебері» атағы|Título «Maestro de la espada»|“剑术大师”称号
+Титул «Легенда»|“Legend” title|«Аңыз» атағы|Título «Leyenda»|“传奇”称号
+Фон «Сакура»|“Sakura” background|«Сакура» фоны|Fondo «Sakura»|“樱花”背景
+Фон «Океан»|“Ocean” background|«Мұхит» фоны|Fondo «Océano»|“海洋”背景
+Фон «Галактика»|“Galaxy” background|«Галактика» фоны|Fondo «Galaxia»|“星系”背景
+Новый тренер|New coach|Жаңа жаттықтырушы|Nuevo entrenador|新教练
+Сила растёт там, где ты не сдаёшься.|Strength grows where you don't give up.|Берілмеген жерде күш өседі.|La fuerza crece cuando no te rindes.|坚持不懈，力量随之增长。
+Начни, а настроение догонит.|Start, and motivation will follow.|Баста, ынта кейін келеді.|Empieza y la motivación llegará.|先开始，动力随后就来。
+Отдых тоже часть тренировки.|Rest is part of training too.|Демалыс та жаттығудың бір бөлігі.|Descansar también es parte del entrenamiento.|休息也是训练的一部分。
+Вчерашний ты — твой единственный соперник.|Your only rival is who you were yesterday.|Кешегі өзің — жалғыз қарсыласың.|Tu único rival eres tú mismo ayer.|你唯一的对手是昨天的自己。
+Одно задание за раз.|One task at a time.|Бір уақытта бір тапсырма.|Una tarea a la vez.|一次做好一件事。
+Ты уже открыл приложение. Это начало.|You already opened the app. That's a start.|Қолданбаны аштың — бұл бастама.|Ya abriste la app. Ese es el comienzo.|你已经打开应用，这就是开始。
+Друзья|Friends|Достар|Amigos|好友
+Твой тренер|Your coach|Сенің жаттықтырушың|Tu entrenador|你的教练
+Задай вопрос о тренировках, учёбе, отдыхе или мотивации.|Ask about exercise, studying, rest, or motivation.|Жаттығу, оқу, демалыс немесе ынта туралы сұра.|Pregunta sobre ejercicio, estudio, descanso o motivación.|可以问我运动、学习、休息或动力问题。
+Напиши вопрос тренеру|Write a question for the coach|Жаттықтырушыға сұрақ жаз|Escribe una pregunta para el entrenador|写下你的问题
+Спросить|Ask|Сұрау|Preguntar|提问
+Данияр работает офлайн и отвечает на частые вопросы готовыми советами.|Daniyar works offline and gives prepared advice to common questions.|Данияр офлайн жұмыс істейді және жиі сұрақтарға дайын кеңес береді.|Daniyar trabaja sin conexión y ofrece consejos preparados.|达尼亚尔离线工作，并用预设建议回答常见问题。
+Охотник|Hunter|Аңшы|Cazador|猎人
+ТВОЙ ТЕКУЩИЙ РАНГ|YOUR CURRENT RANK|ҚАЗІРГІ ДӘРЕЖЕҢ|TU RANGO ACTUAL|当前等级
+Откроется на|Unlocks at|Ашылады|Se desbloquea en|解锁需要
+Открыт|Unlocked|Ашылды|Desbloqueado|已解锁
+Максимальный ранг достигнут!|Maximum rank reached!|Ең жоғары дәрежеге жеттің!|¡Rango máximo alcanzado!|已达到最高等级！
+Сегодня выполнено|Done today|Бүгін орындалды|Hecho hoy|今日完成
+Пока пусто. Добавь своё первое задание или отдых.|Nothing here yet. Add your first task or rest activity.|Әзірше бос. Алғашқы тапсырмаңды не демалысты қос.|Aún está vacío. Añade tu primera tarea o descanso.|这里还没有内容。添加第一个任务或休息。
+Добавь задания, чтобы вызвать босса.|Add tasks to summon the boss.|Босты шақыру үшін тапсырмалар қос.|Añade tareas para invocar al jefe.|添加任务来召唤首领。
+Каждое выполненное задание наносит урон.|Each completed task deals damage.|Әр орындалған тапсырма зақым келтіреді.|Cada tarea completada inflige daño.|每完成一项任务都会造成伤害。
+Босс побеждён! День засчитан.|Boss defeated! Day completed.|Босс жеңілді! Күн есептелді.|¡Jefe derrotado! Día completado.|首领已击败！今日完成。
+Снять|Remove|Алу|Quitar|卸下
+Надеть|Equip|Тағу|Equipar|装备
+Задание|Task|Тапсырма|Tarea|任务
+Название задания|Task name|Тапсырма атауы|Nombre de la tarea|任务名称
+Название отдыха|Rest activity name|Демалыс атауы|Nombre del descanso|休息名称
+Отдых|Rest|Демалыс|Descanso|休息
+Минуты (пусто — секундомер)|Minutes (leave blank for stopwatch)|Минут (бос қалса — секундомер)|Minutos (vacío = cronómetro)|分钟（留空为秒表）
+Дни недели (ничего не выбрано — каждый день)|Days of the week (none selected means every day)|Апта күндері (ештеңе таңдалмаса — күн сайын)|Días de la semana (ninguno = todos los días)|星期（不选表示每天）
+Разовое (исчезнет на следующий день после выполнения)|One-time (removed the day after completion)|Бір реттік (орындалғаннан кейін келесі күні өшеді)|Única vez (desaparece al día siguiente)|一次性（完成后次日移除）
+Тренируйся только если хорошо себя чувствуешь. Делай паузы, выбирай комфортный темп и прекращай упражнение, если появляется боль или плохое самочувствие.|Exercise only if you feel well. Take breaks, go at a comfortable pace, and stop if you feel pain or unwell.|Өзіңді жақсы сезінгенде ғана жаттық. Үзіліс жасап, ыңғайлы қарқын таңда және ауырсыну болса тоқта.|Entrena solo si te encuentras bien. Haz pausas, mantén un ritmo cómodo y para si sientes dolor o malestar.|身体感觉良好时再锻炼。注意休息，保持舒适节奏；如有疼痛或不适请停止。
+Сбросить задания на сегодня|Reset today's tasks|Бүгінгі тапсырмаларды өшіру|Reiniciar las tareas de hoy|重置今日任务
+Сохранить оформление|Save appearance|Көріністі сақтау|Guardar apariencia|保存外观
+Сохранить настройки|Save settings|Баптауларды сақтау|Guardar ajustes|保存设置
+Сбросить весь прогресс|Reset all progress|Барлық прогресті өшіру|Reiniciar todo el progreso|重置所有进度
+Экспортировать прогресс|Export progress|Прогресті экспорттау|Exportar progreso|导出进度
+Импортировать|Import|Импорттау|Importar|导入
+Имя охотника|Hunter name|Аңшының аты|Nombre del cazador|猎人名称
+Например, Танджиро|For example, Tanjiro|Мысалы, Танджиро|Por ejemplo, Tanjiro|例如，炭治郎
+Звуковые эффекты|Sound effects|Дыбыс әсерлері|Efectos de sonido|音效
+Короткий звук при выполнении задания|A short sound when completing a task|Тапсырманы орындағанда қысқа дыбыс|Sonido breve al completar una tarea|完成任务时播放短音效
+Подтверждать сброс заданий|Confirm task reset|Тапсырмаларды өшіруді растау|Confirmar reinicio de tareas|确认重置任务
+Спрашивать перед очисткой списка на сегодня|Ask before clearing today's list|Бүгінгі тізімді тазаламас бұрын сұрау|Preguntar antes de borrar la lista de hoy|清空今日列表前询问
+Показывать подсказки|Show hints|Кеңестерді көрсету|Mostrar sugerencias|显示提示
+Отображать небольшие пояснения в приложении|Show brief explanations in the app|Қолданбадағы қысқа түсіндірмелерді көрсету|Mostrar explicaciones breves en la app|显示应用中的简短说明
+Сохранение прогресса|Progress saving|Прогресті сақтау|Guardado del progreso|进度保存
+Данные автоматически сохраняются на этом устройстве|Data is saved automatically on this device|Деректер осы құрылғыда автоматты сақталады|Los datos se guardan automáticamente en este dispositivo|数据会自动保存在此设备上
+Сброс удалит накопленный опыт, задания и статистику. Имя и оформление сохранятся.|Reset removes XP, tasks, and stats. Your name and appearance are kept.|Қалпына келтіру XP, тапсырмалар мен статистиканы өшіреді. Атың мен көрініс сақталады.|El reinicio borra XP, tareas y estadísticas. Se conservan el nombre y la apariencia.|重置会删除经验、任务和统计，但保留名称和外观。
+Твой путь — твой темп. Не забывай отдыхать.|Your path, your pace. Remember to rest.|Өз жолың, өз қарқының. Демалуды ұмытпа.|Tu camino, tu ritmo. No olvides descansar.|自己的道路，自己的节奏。别忘了休息。
+Каждое выполненное задание даёт +1 к своей характеристике. 10 очков — новый уровень.|Each completed task adds +1 to its stat. 10 points unlock a level.|Әр тапсырма қасиетке +1 береді. 10 ұпай — жаңа деңгей.|Cada tarea suma +1 a su atributo. 10 puntos suben un nivel.|每完成一项任务，属性+1。10点升一级。
+Опыт начисляется один раз за каждое задание. Прогресс хранится на этом устройстве.|XP is awarded once per task. Progress is stored on this device.|Әр тапсырмаға XP бір рет беріледі. Прогресс осы құрылғыда сақталады.|Se otorga XP una vez por tarea. El progreso se guarda en este dispositivo.|每项任务只奖励一次经验。进度保存在此设备上。
+Начни выполнять задания, чтобы собирать опыт и открывать ранги.|Complete tasks to earn XP and unlock ranks.|XP жинап, дәрежелерді ашу үшін тапсырмаларды орында.|Completa tareas para ganar XP y desbloquear rangos.|完成任务以获得经验并解锁等级。
+Новый ранг открыт!|New rank unlocked!|Жаңа дәреже ашылды!|¡Nuevo rango desbloqueado!|新等级已解锁！
+Продолжить|Continue|Жалғастыру|Continuar|继续
+Изменить профиль|Edit profile|Профильді өзгерту|Editar perfil|编辑个人资料
+Ник|Nickname|Лақап ат|Apodo|昵称
+Своё фото|Choose a photo|Өз суретің|Tu foto|选择照片
+Пауза|Pause|Үзіліс|Pausa|暂停
+Старт|Start|Бастау|Iniciar|开始
+Заново|Reset|Қайта бастау|Reiniciar|重置
+Добавить отдых|Add rest|Демалыс қосу|Añadir descanso|添加休息
+Добавить задание|Add task|Тапсырма қосу|Añadir tarea|添加任务
+Сбросить задания на сегодня|Reset today's tasks|Бүгінгі тапсырмаларды өшіру|Reiniciar tareas de hoy|重置今日任务
+Покажи все ранги|Show all ranks|Барлық дәрежелерді көрсету|Mostrar todos los rangos|显示全部等级
+Скрыть ранги|Hide ranks|Дәрежелерді жасыру|Ocultar rangos|隐藏等级
+Скопировать мой код|Copy my code|Кодымды көшіру|Copiar mi código|复制我的代码
+Отправь свой код другу и вставь сюда его код.|Send your code to a friend and enter their code here.|Кодыңды досыңа жіберіп, оның кодын осында енгіз.|Envía tu código a un amigo y pega aquí el suyo.|把你的代码发给朋友，并在此输入对方的代码。
+Добавить друга|Add friend|Дос қосу|Añadir amigo|添加好友
+Код друга|Friend's code|Дос коды|Código del amigo|好友代码
+Код не подошёл. Скопируй его целиком.|That code didn't work. Copy it in full.|Код жарамады. Толығымен көшір.|El código no funciona. Cópialo completo.|代码无效，请完整复制。
+Это твой собственный код.|This is your own code.|Бұл өз кодың.|Este es tu propio código.|这是你自己的代码。
+Лига|League|Лига|Liga|段位
+Личные характеристики|Hero stats|Кейіпкер қасиеттері|Atributos del héroe|角色属性
+Дней подряд|Day streak|Қатарынан күн|Días seguidos|连续天数
+Достижения|Achievements|Жетістіктер|Logros|成就
+Выполни первое задание|Complete your first task|Алғашқы тапсырмаңды орында|Completa tu primera tarea|完成第一个任务
+Набери 100 XP|Earn 100 XP|100 XP жина|Consigue 100 XP|获得100经验
+Всего XP|Total XP|Жалпы XP|XP total|总经验
+Ночь|Night|Түн|Noche|夜晚
+Лист|Leaf|Жапырақ|Hoja|叶
+Красная ночь|Red Night|Қызыл түн|Noche roja|红夜
+Синяя ночь|Blue Night|Көк түн|Noche azul|蓝夜
+Чакра|Chakra|Чакра|Chakra|查克拉
+Глициния|Wisteria|Вистерия|Glicinia|紫藤
+Токийская ночь|Tokyo Night|Токио түні|Noche de Tokio|东京之夜
+Чёрная вспышка|Black Flash|Қара жарқыл|Destello negro|黑闪
+Изменить|Edit|Өзгерту|Editar|编辑
+Выше|Up|Жоғары|Subir|上移
+Не получено|Not earned|Алынбаған|No obtenido|未获得
+Получено|Earned|Алынды|Obtenido|已获得
+Демон Лени|Demon of Laziness|Жалқаулық демоны|Demonio de la pereza|懒惰恶魔
+Повелитель «Потом»|Master of “Later”|«Кейін» әміршісі|Señor del «Luego»|“以后”之王
+Тень Прокрастинации|Shadow of Procrastination|Кейінге қалдыру көлеңкесі|Sombra de la procrastinación|拖延之影
+Дух Дивана|Couch Spirit|Диван рухы|Espíritu del sofá|沙发之灵
+Страж Отговорок|Guardian of Excuses|Сылтаулар сақшысы|Guardián de las excusas|借口守卫
+Король Усталости|King of Fatigue|Шаршау патшасы|Rey del cansancio|疲惫之王
+Пожиратель Времени|Time Eater|Уақыт жегіші|Devorador del tiempo|时间吞噬者
+из|of|ішінде|de|共
+и выше|and above|және одан жоғары|y más|及以上
+ур.|lvl|деңг.|niv.|级
+очк.|pts|ұпай|pts|点
+дн.|days|күн|días|天
+Без характеристики|No stat|Қасиетсіз|Sin atributo|无属性
+Каждый следующий ранг открывается через 100 XP. Хашира — после 1000 XP.|Each next rank unlocks at 100 XP. Hashira unlocks at 1,000 XP.|Келесі дәреже 100 XP-та ашылады. Хашира 1000 XP-та ашылады.|Cada rango se desbloquea con 100 XP. Hashira se desbloquea con 1.000 XP.|每获得100经验解锁下一级，1000经验解锁柱。
+Заданий выполнено всего|Tasks completed|Орындалған тапсырмалар|Tareas completadas|已完成任务
+Полных дней|Full days|Толық күндер|Días completos|完整天数
+Твой ранг|Your rank|Дәрежең|Tu rango|你的等级
+Твой путь|Your path|Өз жолың|Tu camino|你的道路
+Данные приложения|App data|Қолданба деректері|Datos de la aplicación|应用数据
+О приложении|About|Қолданба туралы|Acerca de|关于应用
+личный трекер заданий и прогресса|personal task and progress tracker|тапсырма мен прогрестің жеке трекері|rastreador personal de tareas y progreso|个人任务与进度追踪器
+Тренер Данияр|Coach Daniyar|Жаттықтырушы Данияр|Entrenador Daniyar|教练达尼亚尔
+Серия|Streak|Үздіксіз күндер|Racha|连续天数
+Первый шаг|First step|Алғашқы қадам|Primer paso|第一步
+Начало пути|Beginning of the journey|Жолдың басы|Comienzo del camino|旅程开始
+Опытный|Experienced|Тәжірибелі|Experimentado|熟练者
+Набери 500 XP|Earn 500 XP|500 XP жина|Consigue 500 XP|获得500经验
+Открой ранг Хашира|Unlock the Hashira rank|Хашира дәрежесін аш|Desbloquea el rango Hashira|解锁柱等级
+Постоянство|Consistency|Тұрақтылық|Constancia|坚持
+Заверши 7 полных дней|Complete 7 full days|7 толық күнді аяқта|Completa 7 días enteros|完成7个完整日
+Разогрев|Warm-up|Қыздыру|Calentamiento|热身
+Выполни 10 заданий|Complete 10 tasks|10 тапсырманы орында|Completa 10 tareas|完成10项任务
+Боец|Fighter|Жауынгер|Luchador|战士
+Выполни 50 заданий|Complete 50 tasks|50 тапсырманы орында|Completa 50 tareas|完成50项任务
+Легенда|Legend|Аңыз|Leyenda|传奇
+Выполни 100 заданий|Complete 100 tasks|100 тапсырманы орында|Completa 100 tareas|完成100项任务
+Первый полный день|First full day|Алғашқы толық күн|Primer día completo|第一个完整日
+Выполни все задания за день|Complete all tasks for one day|Бір күндегі барлық тапсырманы орында|Completa todas las tareas del día|完成当天全部任务
+Железная воля|Iron will|Темірдей ерік|Voluntad de hierro|钢铁意志
+Заверши 30 полных дней|Complete 30 full days|30 толық күнді аяқта|Completa 30 días enteros|完成30个完整日
+Свой план|Your own plan|Өз жоспарың|Tu propio plan|自己的计划
+Добавь 5 пунктов в список|Add 5 items to the list|Тізімге 5 тармақ қос|Añade 5 elementos a la lista|添加5个项目
+Повелитель времени|Master of time|Уақыт әміршісі|Señor del tiempo|时间掌控者
+Доведи обратный отсчёт до конца|Let a countdown timer finish|Кері санау таймерін аяқта|Deja que termine una cuenta atrás|让倒计时结束
+Ты достиг максимального ранга — ХАШИРА!|You reached the highest rank — HASHIRA!|Ең жоғары ХАШИРА дәрежесіне жеттің!|¡Has alcanzado el rango máximo: HASHIRA!|你已达到最高等级——柱！`.split('\n').map(l=>{const a=l.split('|');return[a[0].toLowerCase(),a]})),L=['ru','en','kk','es','zh'];
 let lang=0;try{lang=Math.max(0,L.indexOf(localStorage.getItem('arkaLang')))}catch(e){}
-function tr(n){if(n.parentElement.closest('script,style,#nickText,#tasks label,#langBox'))return;const ru=n._ru??n.nodeValue,m=ru.match(/^([^\p{L}]*)([\s\S]*?)([^\p{L}]*)$/u);let core=m[2],tail=m[3],c=core.indexOf(':');let rest='';if(!T[core.toLowerCase()]&&c>0){rest=core.slice(c);core=core.slice(0,c)}const r=T[core.toLowerCase()];if(!r)return;n._ru=ru;if(rest){const q=T[rest.slice(2).toLowerCase()];if(q)rest=': '+q[lang]}const v=m[1]+r[lang]+rest+tail;if(n.nodeValue!==v)n.nodeValue=v}
-function walk(x){if(x.nodeType===3){tr(x);return}const w=document.createTreeWalker(x,4);let n;while(n=w.nextNode())tr(n)}
-const box=document.createElement('section');box.className='panel';box.id='langBox';box.innerHTML='<h2>🌍 Язык / Language</h2><select id="langSel">'+['Русский','English','Қазақша','Español','中文'].map((n,i)=>`<option value="${i}">${n}</option>`).join('')+'</select>';
+window.appText=text=>T[String(text).toLowerCase()]?.[lang]||text;
+const translationKeys=Object.keys(T).sort((a,b)=>b.length-a.length),escapePattern=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),translationPattern=new RegExp(`(^|[^\\p{L}])(${translationKeys.map(escapePattern).join('|')})(?=$|[^\\p{L}])`,'giu');
+function tr(n){if(n.parentElement?.closest('script,style,#nickText,[data-user-text]'))return;const ru=n._ru??n.nodeValue;n._ru=ru;const value=ru.replace(translationPattern,(_,before,key)=>before+T[key.toLowerCase()][lang]);if(n.nodeValue!==value)n.nodeValue=value}
+function translateAttr(el,name){const key='data-original-'+name,original=el.getAttribute(key)||el.getAttribute(name),r=T[original.toLowerCase()];if(r){if(!el.hasAttribute(key))el.setAttribute(key,original);if(el.getAttribute(name)!==r[lang])el.setAttribute(name,r[lang])}}
+function walk(x){if(x.nodeType===3){tr(x);return}if(x.nodeType===1){if(x.matches('[placeholder],[aria-label],[title]'))['placeholder','aria-label','title'].forEach(a=>{if(x.hasAttribute(a))translateAttr(x,a)});x.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(a=>{if(el.hasAttribute(a))translateAttr(el,a)}))}const w=document.createTreeWalker(x,4);let n;while(n=w.nextNode())tr(n)}
+const box=document.createElement('section');box.className='panel';box.id='langBox';box.innerHTML='<h2>🌍 Язык</h2><select id="langSel">'+['Русский','English','Қазақша','Español','中文'].map((n,i)=>`<option value="${i}">${n}</option>`).join('')+'</select>';
 document.getElementById('page-settings').prepend(box);const sel=box.querySelector('select');sel.value=lang;
-sel.onchange=()=>{lang=Number(sel.value);try{localStorage.setItem('arkaLang',L[lang])}catch(e){}walk(document.body)};
-new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(walk))).observe(document.body,{childList:true,subtree:true});walk(document.body)})();</script>
+sel.onchange=()=>{lang=Number(sel.value);try{localStorage.setItem('arkaLang',L[lang])}catch(e){}render();walk(document.body)};
+new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='attributes')walk(m.target);else m.addedNodes.forEach(walk)})).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});walk(document.body)})();</script>
 <script>(()=>{const $=id=>document.getElementById(id);
-const box=document.createElement('section');box.className='panel';box.innerHTML='<h2>🤝 Друзья</h2><div class="small">Отправь свой код другу и вставь сюда его код.</div><div class="buttons"><button type="button" id="myCode">Скопировать мой код</button></div><input type="text" id="codeOut" readonly hidden><input type="text" id="codeIn" placeholder="Код друга"><div class="buttons"><button type="button" id="addFriend">Добавить друга</button></div><div class="tasks" id="friendList"></div>';
+const box=document.createElement('section');box.className='panel';box.id='friendsPanel';box.innerHTML='<h2>🤝 Друзья</h2><div class="small">Отправь свой код другу и вставь сюда его код.</div><div class="buttons"><button type="button" id="myCode">Скопировать мой код</button></div><input type="text" id="codeOut" readonly hidden><input type="text" id="codeIn" placeholder="Код друга"><div class="buttons"><button type="button" id="addFriend">Добавить друга</button></div><div class="tasks" id="friendList"></div>';
 $('page-achievements').prepend(box);
 if(!data.myId){data.myId=Math.random().toString(36).slice(2,10);save()}
 function show(){const l=$('friendList');l.replaceChildren(...(data.friends||[]).map(f=>{const row=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');row.className='task rank-item';t.textContent=f.n+' · '+f.x+' XP · ✅ '+f.t;b.type='button';b.textContent='✕';b.onclick=()=>{data.friends=data.friends.filter(q=>q.id!==f.id);save();show()};row.append(t,b);return row}))}
 $('myCode').onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({id:data.myId,n:data.nickname||'Охотник',x:data.xp,t:data.total}))));const o=$('codeOut');o.hidden=false;o.value=code;o.select();if(navigator.clipboard)navigator.clipboard.writeText(code).catch(()=>{})};
-$('addFriend').onclick=()=>{try{const f=JSON.parse(decodeURIComponent(escape(atob($('codeIn').value.trim()))));if(!f.id)throw 0;if(f.id===data.myId){alert('Это твой собственный код.');return}
-data.friends=(data.friends||[]).filter(q=>q.id!==f.id);data.friends.push({id:String(f.id),n:String(f.n).slice(0,20),x:Number(f.x)||0,t:Number(f.t)||0});$('codeIn').value='';save();show()}catch(e){alert('Код не подошёл. Скопируй его целиком.')}};
+$('addFriend').onclick=()=>{try{const f=JSON.parse(decodeURIComponent(escape(atob($('codeIn').value.trim()))));if(!f.id)throw 0;if(f.id===data.myId){alert(window.appText('Это твой собственный код.'));return}
+data.friends=(data.friends||[]).filter(q=>q.id!==f.id);data.friends.push({id:String(f.id),n:String(f.n).slice(0,20),x:Number(f.x)||0,t:Number(f.t)||0});$('codeIn').value='';save();show()}catch(e){alert(window.appText('Код не подошёл. Скопируй его целиком.'))}};
 show()})();</script>
 </body></html>
