@@ -62,7 +62,7 @@ footer{text-align:center;color:#827b7a;font:12px Arial,sans-serif;margin-top:22p
  <section class="panel">
   <div class="row"><div><div class="small">ТВОЙ ТЕКУЩИЙ РАНГ</div><div class="rank" id="rank">Мидзуното</div></div><div style="font-size:34px">⚔️</div></div>
   <div class="row" style="margin-top:12px"><span class="small">Всего опыта: <b id="xp">0</b> XP</span><span class="small" id="next">До следующего ранга: 100 XP</span></div>
-  <div class="track"><div class="fill" id="bar"></div></div><div class="small" id="progress"></div><div class="small" style="margin-top:6px">🔥 Дней подряд: <b id="streakHome">0</b></div>
+  <div class="track"><div class="fill" id="bar"></div></div><div class="small" id="progress"></div><b id="league"></b><div class="small" style="margin-top:6px">🔥 Дней подряд: <b id="streakHome">0</b></div>
   <div class="buttons"><button id="showRanks" aria-expanded="false">⚔️ Посмотреть все ранги</button></div>
   <div id="ranksPanel" class="hidden" style="display:none;margin-top:14px"><div class="small" style="margin-bottom:10px">Каждый следующий ранг открывается через 100 XP. Хашира — после 1000 XP.</div><div id="rankList" class="tasks"></div></div>
  </section>
@@ -108,7 +108,7 @@ footer{text-align:center;color:#827b7a;font:12px Arial,sans-serif;margin-top:22p
 </section>
 
 <section class="page" id="page-stats">
- <section class="panel"><h2>🧬 Характеристики героя</h2><div id="heroStats"></div><div class="small">Каждое выполненное задание даёт +1 к своей характеристике. 10 очков — новый уровень.</div></section>
+ <section class="panel"><h2>🧬 Характеристики героя</h2><div id="body"></div><div id="heroStats"></div><div class="small">Каждое выполненное задание даёт +1 к своей характеристике. 10 очков — новый уровень.</div></section>
  <section class="panel"><h2>📊 Статистика охотника</h2><div class="stats">
   <div class="stat"><b id="statDone">0</b><span>Заданий выполнено всего</span></div>
   <div class="stat"><b id="statDays">0</b><span>Полных дней</span></div>
@@ -136,6 +136,7 @@ footer{text-align:center;color:#827b7a;font:12px Arial,sans-serif;margin-top:22p
  <section class="panel"><h2>ℹ️ О приложении</h2><div class="small">Арка прокачки · личный трекер заданий и прогресса.</div><div class="note">Твой путь — твой темп. Не забывай отдыхать.</div></section>
 </section>
 <section class="page" id="page-game">
+ <section class="panel"><h2>Твой тренер</h2><div id="coach"></div></section>
  <section class="panel"><div class="row"><div style="font-size:46px" id="petIcon"></div><div style="flex:1"><b id="petName"></b><div class="small">Напарник растёт вместе с рангом</div></div><div class="rank">🪙 <span class="coins">0</span></div></div><div class="small" id="quote" style="margin-top:12px;font-style:italic"></div></section>
  <section class="panel"><div class="row"><h2 id="bossName">👹 Босс дня</h2><span class="small" id="bossHp"></span></div><div class="track"><div class="fill" id="bossBar"></div></div><div class="small" id="bossMsg"></div></section>
 </section>
@@ -280,6 +281,7 @@ function render(){
  renderExtras();
  renderProfile();
  renderHero();
+ renderHero2();
 }
 function beep(){if(!data.sounds)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=620;g.gain.value=.04;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.08)}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -323,6 +325,14 @@ function scene(key,i){
   onepiece:`<circle cx="520" cy="250" r="70" fill="${c}" opacity=".8"/><path d="M300 520h200l-35 55H335Z" fill="#160d0a"/><path d="M398 300h8v220h-8ZM412 320Q500 400 488 490H412ZM390 340Q320 410 315 490H390Z" fill="#e9ddc4" opacity=".85"/>`+[0,1,2].map(n=>`<path d="M0 ${560+n*40}q50-35 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0V700H0Z" fill="${['#1b5a72','#12455b','#0b2c3c'][n]}"/>`).join('')};
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax slice"><g fill="${c}" opacity=".5">${dots}</g>${art[key]}</svg>`;
  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+function renderHero2(){
+ const v=k=>Math.min(30,Number(data.stats[k])||0),a=6+v('str')/3,w=30+v('str')/2,l=8+v('end')/4;
+ const leagues=[[0,'🥉 Бронза'],[200,'🥈 Серебро'],[500,'🥇 Золото'],[1000,'💠 Платина'],[2000,'💎 Алмаз'],[4000,'👑 Мастер']];
+ $('league').textContent='Лига: '+leagues.filter(x=>data.xp>=x[0]).pop()[1];
+ $('body').innerHTML=`<svg viewBox="0 0 120 190" width="150" role="img" aria-label="Фигура героя" style="display:block;margin:0 auto 10px" fill="#e1b45c" stroke="#e1b45c" stroke-linecap="round"><circle cx="60" cy="24" r="16" stroke="#6fc8ff" stroke-width="${v('int')/4}"/><path d="M${60-w/2} 48H${60+w/2}L72 108H48Z" stroke-width="6" stroke-linejoin="round"/><path d="M${60-w/2} 52L${40-w/2} 104M${60+w/2} 52L${80+w/2} 104" stroke-width="${a}"/><path d="M52 112L44 178M68 112L76 178" stroke-width="${l}"/></svg>`;
+ const t=[['🥋 Тренер Арман','Начни с разминки, потом бери силу. Техника важнее количества.'],['📚 Наставница Аяна','Учись 25 минут, потом отдохни 5. Телефон убери подальше.'],['🏃 Тренер Данияр','Держи ровный темп и пей воду. Отдых тоже тренировка.']][new Date().getDay()%3];
+ $('coach').innerHTML=`<b>${t[0]}</b><div class="small">${t[1]}</div>`;
 }
 function renderHero(){
  $('heroStats').innerHTML=[['str','💪 Сила'],['int','🧠 Ум'],['end','❤️ Выносливость']].map(([k,n])=>{const v=Number(data.stats[k])||0;return `<div style="margin-bottom:12px"><div class="row"><b>${n}</b><span class="small">ур. ${Math.floor(v/10)+1} · ${v} очк.</span></div><div class="track"><div class="fill" style="width:${v%10*10}%"></div></div></div>`}).join('');
@@ -405,4 +415,62 @@ body:before{opacity:var(--pattern-opacity,.12);transition:opacity .2s}
 @media(min-width:900px){#scene{opacity:.55}body{padding:64px 0 0}.bottom-nav{top:0;bottom:auto;max-width:none;grid-template-columns:repeat(8,1fr);padding:6px 12px;border:0;border-bottom:1px solid #51404a;border-radius:0}.nav-btn{flex-direction:row;justify-content:center;font-size:13px;padding:10px 4px}}
 </style>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');</script>
+<script>(()=>{const T=Object.fromEntries(`Задания|Tasks|Тапсырмалар|Tareas|任务
+Босс|Boss|Босс|Jefe|首领
+Магазин|Shop|Дүкен|Tienda|商店
+Награды|Awards|Марапаттар|Premios|奖励
+Статистика|Stats|Статистика|Estadísticas|统计
+Календарь|Calendar|Күнтізбе|Calendario|日历
+Оформление|Design|Безендіру|Diseño|外观
+Настройки|Settings|Баптаулар|Ajustes|设置
+Арка прокачки|Level-Up Arc|Даму аркасы|Arco de poder|升级篇章
+Каждый день — маленький шаг к мастерству|A small step to mastery every day|Күн сайын шеберлікке бір қадам|Un pequeño paso cada día|每天进步一小步
+Твой текущий ранг|Your rank|Сенің дәрежең|Tu rango|当前等级
+Всего опыта|Total XP|Жалпы тәжірибе|XP total|总经验
+До следующего ранга|To next rank|Келесі дәрежеге дейін|Siguiente rango|距下一级
+Сегодня выполнено|Done today|Бүгін орындалды|Hecho hoy|今日完成
+Дней подряд|Day streak|Қатарынан күн|Días seguidos|连续天数
+Посмотреть все ранги|All ranks|Барлық дәрежелер|Ver rangos|查看所有等级
+Задания дня|Daily tasks|Күн тапсырмалары|Tareas del día|每日任务
+Добавить задание|Add task|Тапсырма қосу|Añadir tarea|添加任务
+Добавить отдых|Add rest|Демалыс қосу|Añadir descanso|添加休息
+Добавить|Add|Қосу|Añadir|添加
+Отмена|Cancel|Бас тарту|Cancelar|取消
+Сохранить|Save|Сақтау|Guardar|保存
+Готово|Done|Дайын|Listo|完成
+Добавить таймер|Add timer|Таймер қосу|Añadir temporizador|添加计时器
+Старт|Start|Бастау|Iniciar|开始
+Пауза|Pause|Кідірту|Pausa|暂停
+Заново|Reset|Қайта|Reiniciar|重置
+Сила|Strength|Күш|Fuerza|力量
+Ум|Mind|Ақыл|Mente|智力
+Выносливость|Stamina|Төзімділік|Resistencia|耐力
+Характеристики героя|Hero stats|Кейіпкер қасиеттері|Atributos|角色属性
+Твой тренер|Your coach|Сенің жаттықтырушың|Tu entrenador|你的教练
+Достижения|Achievements|Жетістіктер|Logros|成就
+Статистика охотника|Hunter stats|Аңшы статистикасы|Datos del cazador|猎人统计
+Лига|League|Лига|Liga|段位
+Бронза|Bronze|Қола|Bronce|青铜
+Серебро|Silver|Күміс|Plata|白银
+Золото|Gold|Алтын|Oro|黄金
+Платина|Platinum|Платина|Platino|铂金
+Алмаз|Diamond|Алмаз|Diamante|钻石
+Мастер|Master|Шебер|Maestro|大师
+Язык|Language|Тіл|Idioma|语言`.split('\n').map(l=>{const a=l.split('|');return[a[0].toLowerCase(),a]})),L=['ru','en','kk','es','zh'];
+let lang=0;try{lang=Math.max(0,L.indexOf(localStorage.getItem('arkaLang')))}catch(e){}
+function tr(n){if(n.parentElement.closest('script,style,#nickText,#tasks label,#langBox'))return;const ru=n._ru??n.nodeValue,m=ru.match(/^([^\p{L}]*)([\s\S]*?)([^\p{L}]*)$/u);let core=m[2],tail=m[3],c=core.indexOf(':');let rest='';if(!T[core.toLowerCase()]&&c>0){rest=core.slice(c);core=core.slice(0,c)}const r=T[core.toLowerCase()];if(!r)return;n._ru=ru;if(rest){const q=T[rest.slice(2).toLowerCase()];if(q)rest=': '+q[lang]}const v=m[1]+r[lang]+rest+tail;if(n.nodeValue!==v)n.nodeValue=v}
+function walk(x){if(x.nodeType===3){tr(x);return}const w=document.createTreeWalker(x,4);let n;while(n=w.nextNode())tr(n)}
+const box=document.createElement('section');box.className='panel';box.id='langBox';box.innerHTML='<h2>🌍 Язык / Language</h2><select id="langSel">'+['Русский','English','Қазақша','Español','中文'].map((n,i)=>`<option value="${i}">${n}</option>`).join('')+'</select>';
+document.getElementById('page-settings').prepend(box);const sel=box.querySelector('select');sel.value=lang;
+sel.onchange=()=>{lang=Number(sel.value);try{localStorage.setItem('arkaLang',L[lang])}catch(e){}walk(document.body)};
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(walk))).observe(document.body,{childList:true,subtree:true});walk(document.body)})();</script>
+<script>(()=>{const $=id=>document.getElementById(id);
+const box=document.createElement('section');box.className='panel';box.innerHTML='<h2>🤝 Друзья</h2><div class="small">Отправь свой код другу и вставь сюда его код.</div><div class="buttons"><button type="button" id="myCode">Скопировать мой код</button></div><input type="text" id="codeOut" readonly hidden><input type="text" id="codeIn" placeholder="Код друга"><div class="buttons"><button type="button" id="addFriend">Добавить друга</button></div><div class="tasks" id="friendList"></div>';
+$('page-achievements').prepend(box);
+if(!data.myId){data.myId=Math.random().toString(36).slice(2,10);save()}
+function show(){const l=$('friendList');l.replaceChildren(...(data.friends||[]).map(f=>{const row=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');row.className='task rank-item';t.textContent=f.n+' · '+f.x+' XP · ✅ '+f.t;b.type='button';b.textContent='✕';b.onclick=()=>{data.friends=data.friends.filter(q=>q.id!==f.id);save();show()};row.append(t,b);return row}))}
+$('myCode').onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({id:data.myId,n:data.nickname||'Охотник',x:data.xp,t:data.total}))));const o=$('codeOut');o.hidden=false;o.value=code;o.select();if(navigator.clipboard)navigator.clipboard.writeText(code).catch(()=>{})};
+$('addFriend').onclick=()=>{try{const f=JSON.parse(decodeURIComponent(escape(atob($('codeIn').value.trim()))));if(!f.id)throw 0;if(f.id===data.myId){alert('Это твой собственный код.');return}
+data.friends=(data.friends||[]).filter(q=>q.id!==f.id);data.friends.push({id:String(f.id),n:String(f.n).slice(0,20),x:Number(f.x)||0,t:Number(f.t)||0});$('codeIn').value='';save();show()}catch(e){alert('Код не подошёл. Скопируй его целиком.')}};
+show()})();</script>
 </body></html>
