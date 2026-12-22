@@ -36,7 +36,7 @@ button:hover{background:#4a2d32}button:active{transform:scale(.98)}
 .buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .note{font:12px/1.5 Arial,sans-serif;color:#a9a2a0;margin-top:13px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:14px;background:#121219;border:1px solid #393541;border-radius:12px}.stat b{display:block;color:var(--gold);font-size:25px;margin-bottom:4px}.stat span{font:12px Arial,sans-serif;color:var(--muted)}
-input[type=text],input[type=number],input[type=time],select{width:100%;padding:11px;border-radius:9px;border:1px solid #504653;background:#121219;color:var(--ink);font:14px Arial,sans-serif;margin-top:7px}
+input[type=text],input[type=number],select{width:100%;padding:11px;border-radius:9px;border:1px solid #504653;background:#121219;color:var(--ink);font:14px Arial,sans-serif;margin-top:7px}
 .setting{margin:15px 0;font:14px Arial,sans-serif}.setting label{display:block;color:var(--muted);margin-bottom:5px}
 .setting-line{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px;background:#121219;border:1px solid #393541;border-radius:12px;margin:9px 0;font:14px Arial,sans-serif}
 .setting-line small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.35}
@@ -130,15 +130,6 @@ footer{text-align:center;color:#827b7a;font:12px Arial,sans-serif;margin-top:22p
   <div class="setting-line"><div><b>Показывать подсказки</b><small>Отображать небольшие пояснения в приложении</small></div><input class="switch" id="hints" type="checkbox" checked></div>
   <div class="buttons"><button id="saveSettings">Сохранить настройки</button></div>
  </section>
-  <section class="panel" id="reminderPanel"><h2>🔔 Напоминания</h2>
-   <div class="small">Push-уведомления могут приходить, даже когда игра закрыта. Нужны разрешение браузера и настроенный push-сервер.</div>
-   <div class="setting"><label for="reminderWorkerUrl">Адрес Cloudflare Worker</label><input id="reminderWorkerUrl" type="url" inputmode="url" placeholder="https://имя.workers.dev"></div>
-   <div class="setting"><label for="reminderToken">Ключ доступа</label><input id="reminderToken" type="password" autocomplete="off" placeholder="Вставь API_TOKEN из Cloudflare"></div>
-   <div class="setting"><label for="reminderTime">Время уведомления</label><input id="reminderTime" type="time" value="19:00"></div>
-   <div id="reminderDays" class="days"><div class="small">Дни недели</div><label><input type="checkbox" value="1" checked> Пн</label><label><input type="checkbox" value="2" checked> Вт</label><label><input type="checkbox" value="3" checked> Ср</label><label><input type="checkbox" value="4" checked> Чт</label><label><input type="checkbox" value="5" checked> Пт</label><label><input type="checkbox" value="6" checked> Сб</label><label><input type="checkbox" value="0" checked> Вс</label></div>
-   <div class="buttons"><button type="button" id="enableReminders">Включить уведомления</button><button type="button" id="saveReminderSchedule">Сохранить расписание</button><button type="button" id="disableReminders">Выключить</button></div>
-   <div id="reminderStatus" class="note" role="status" aria-live="polite">Напоминания выключены.</div>
-  </section>
  <section class="panel"><h2>💾 Данные приложения</h2>
   <div class="setting-line"><div><b>Сохранение прогресса</b><small>Данные автоматически сохраняются на этом устройстве</small></div><span>✓</span></div>
   <div class="buttons"><button id="exportData">Экспортировать прогресс</button><button id="importData">Импортировать</button><input type="file" id="importFile" accept=".json,application/json" hidden><button id="clearAll">Сбросить весь прогресс</button></div>
@@ -758,33 +749,6 @@ Español|Spanish|Испанша|Español|西班牙语
 Страж Отговорок|Guardian of Excuses|Сылтаулар сақшысы|Guardián de las excusas|借口守卫
 Король Усталости|King of Fatigue|Шаршау патшасы|Rey del cansancio|疲惫之王
 Пожиратель Времени|Time Eater|Уақыт жегіші|Devorador del tiempo|时间吞噬者
-Напоминания|Reminders|Еске салғыштар|Recordatorios|提醒
-Push-уведомления могут приходить, даже когда игра закрыта. Нужны разрешение браузера и настроенный push-сервер.|Push notifications can arrive while the game is closed. Browser permission and a configured push server are required.|Ойын жабық кезде де push-хабарламалар келе алады. Браузер рұқсаты мен push-сервер қажет.|Las notificaciones push pueden llegar con el juego cerrado. Se necesita permiso del navegador y un servidor push configurado.|游戏关闭时也可以收到推送通知，但需要浏览器授权并配置推送服务器。
-Адрес Cloudflare Worker|Cloudflare Worker URL|Cloudflare Worker мекенжайы|URL de Cloudflare Worker|Cloudflare Worker 地址
-Ключ доступа|Access token|Қол жеткізу кілті|Clave de acceso|访问令牌
-Вставь API_TOKEN из Cloudflare|Paste the API_TOKEN from Cloudflare|Cloudflare API_TOKEN мәнін енгіз|Pega el API_TOKEN de Cloudflare|粘贴 Cloudflare 的 API_TOKEN
-Время уведомления|Reminder time|Еске салу уақыты|Hora del recordatorio|提醒时间
-Дни недели|Days of the week|Апта күндері|Días de la semana|星期
-Включить уведомления|Enable notifications|Хабарландыруларды қосу|Activar notificaciones|开启通知
-Сохранить расписание|Save schedule|Кестені сақтау|Guardar horario|保存提醒计划
-Выключить|Disable|Өшіру|Desactivar|关闭
-Напоминания выключены.|Reminders are off.|Еске салғыштар өшірулі.|Los recordatorios están desactivados.|提醒已关闭。
-Напоминания включены.|Reminders are enabled.|Еске салғыштар қосылды.|Recordatorios activados.|提醒已开启。
-Расписание сохранено.|Schedule saved.|Кесте сақталды.|Horario guardado.|计划已保存。
-Уведомления выключены.|Notifications disabled.|Хабарландырулар өшірілді.|Notificaciones desactivadas.|通知已关闭。
-Укажи URL push-сервера и ключ доступа.|Enter the push server URL and access token.|Push-сервер URL мекенжайы мен қол жеткізу кілтін енгіз.|Introduce la URL del servidor push y la clave.|请输入推送服务器地址和访问令牌。
-Выбери хотя бы один день недели.|Select at least one weekday.|Аптаның кемінде бір күнін таңда.|Selecciona al menos un día de la semana.|至少选择一个星期日期。
-Разреши уведомления в браузере.|Allow notifications in your browser.|Браузерде хабарландыруларға рұқсат бер.|Permite las notificaciones en el navegador.|请允许浏览器发送通知。
-Push-уведомления не поддерживаются в этом браузере.|Push notifications are not supported in this browser.|Бұл браузер push-хабарландыруларды қолдамайды.|Este navegador no admite notificaciones push.|此浏览器不支持推送通知。
-Не удалось подключиться к push-серверу.|Could not connect to the push server.|Push-серверге қосылу мүмкін болмады.|No se pudo conectar al servidor push.|无法连接推送服务器。
-Сначала включи уведомления.|Enable notifications first.|Алдымен хабарландыруларды қос.|Activa primero las notificaciones.|请先开启通知。
-Не удалось получить разрешение на уведомления.|Notification permission was not granted.|Хабарландыруларға рұқсат берілмеді.|No se concedió permiso para notificaciones.|未获得通知权限。
-Адрес сервера должен начинаться с https://.|Server URL must start with https://.|Сервер мекенжайы https:// арқылы басталуы керек.|La URL del servidor debe comenzar con https://.|服务器地址必须以 https:// 开头。
-Сервер не настроен: проверь Cloudflare.|Server is not configured; check Cloudflare settings.|Сервер бапталмаған: Cloudflare параметрлерін тексер.|El servidor no está configurado; revisa Cloudflare.|服务器尚未配置，请检查 Cloudflare 设置。
-Не удалось выключить напоминания. Проверь подключение.|Could not disable reminders. Check your connection.|Еске салғыштарды өшіру мүмкін болмады. Қосылымды тексер.|No se pudieron desactivar los recordatorios. Comprueba la conexión.|无法关闭提醒，请检查网络连接。
-Неверный ключ доступа.|Invalid access token.|Қол жеткізу кілті дұрыс емес.|Clave de acceso no válida.|访问令牌无效。
-Сервер отклонил запрос. Проверь URL, ключ и расписание.|The server rejected the request. Check the URL, token, and schedule.|Сервер сұрауды қабылдамады. URL, кілт және кестені тексер.|El servidor rechazó la solicitud. Comprueba la URL, la clave y el horario.|服务器拒绝了请求，请检查地址、令牌和计划。
-Не удалось загрузить сохранённые настройки напоминаний.|Could not load saved reminder settings.|Сақталған еске салғыш баптауларын жүктеу мүмкін болмады.|No se pudo cargar la configuración guardada de recordatorios.|无法加载已保存的提醒设置。
 из|of|ішінде|de|共
 и выше|and above|және одан жоғары|y más|及以上
 ур.|lvl|деңг.|niv.|级
@@ -842,20 +806,4 @@ $('myCode').onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.string
 $('addFriend').onclick=()=>{try{const f=JSON.parse(decodeURIComponent(escape(atob($('codeIn').value.trim()))));if(!f.id)throw 0;if(f.id===data.myId){alert(window.appText('Это твой собственный код.'));return}
 data.friends=(data.friends||[]).filter(q=>q.id!==f.id);data.friends.push({id:String(f.id),n:String(f.n).slice(0,20),x:Number(f.x)||0,t:Number(f.t)||0});$('codeIn').value='';save();show()}catch(e){alert(window.appText('Код не подошёл. Скопируй его целиком.'))}};
 show()})();</script>
-<script>(()=>{const $=id=>document.getElementById(id),storageKey='arcaReminderSettings',fields=['reminderWorkerUrl','reminderToken','reminderTime'];
-const status=(message,isError=false)=>{const el=$('reminderStatus');el.textContent=message;el.style.color=isError?'#ed626b':''};
-function readDays(){return [...document.querySelectorAll('#reminderDays input:checked')].map(input=>Number(input.value))}
-function storeSettings(){const settings={workerUrl:$('reminderWorkerUrl').value.trim(),token:$('reminderToken').value,time:$('reminderTime').value,days:readDays()};localStorage.setItem(storageKey,JSON.stringify(settings));return settings}
-try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved){$('reminderWorkerUrl').value=saved.workerUrl||'';$('reminderToken').value=saved.token||'';$('reminderTime').value=saved.time||'19:00';if(Array.isArray(saved.days))document.querySelectorAll('#reminderDays input').forEach(input=>input.checked=saved.days.includes(Number(input.value)))}}catch(error){status(window.appText('Не удалось загрузить сохранённые настройки напоминаний.'),true)}
-fields.forEach(id=>$(id).addEventListener('change',storeSettings));document.querySelectorAll('#reminderDays input').forEach(input=>input.addEventListener('change',storeSettings));
-function serverUrl(settings){let url;try{url=new URL(settings.workerUrl)}catch{throw new Error(window.appText('Укажи URL push-сервера и ключ доступа.'))}if(url.protocol!=='https:')throw new Error(window.appText('Адрес сервера должен начинаться с https://.'));return url.href.replace(/\/+$/,'')}
-function checkSettings(settings){if(!settings.workerUrl||!settings.token)throw new Error(window.appText('Укажи URL push-сервера и ключ доступа.'));if(!settings.time||!readDays().length)throw new Error(window.appText('Выбери хотя бы один день недели.'));return serverUrl(settings)}
-async function requestJson(url,options){let response;try{response=await fetch(url,options)}catch(error){throw new Error(window.appText('Не удалось подключиться к push-серверу.'))}let result={};try{result=await response.json()}catch(error){if(response.ok)throw new Error(window.appText('Не удалось подключиться к push-серверу.'))}if(!response.ok){if(response.status===401)throw new Error(window.appText('Неверный ключ доступа.'));if(response.status===503)throw new Error(window.appText('Сервер не настроен: проверь Cloudflare.'));throw new Error(window.appText('Сервер отклонил запрос. Проверь URL, ключ и расписание.'))}return result}
-async function post(path,settings,payload){return requestJson(`${serverUrl(settings)}${path}`,{method:'POST',headers:{'Authorization':`Bearer ${settings.token}`,'Content-Type':'application/json'},body:JSON.stringify(payload)})}
-function subscriptionPayload(subscription,settings){return{subscription:subscription.toJSON(),time:settings.time,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,days:settings.days,language:localStorage.getItem('arkaLang')||'ru'}}
-function decodeKey(value){const s=value.replace(/-/g,'+').replace(/_/g,'/'),binary=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(binary,char=>char.charCodeAt(0))}
-$('enableReminders').onclick=async()=>{const settings=storeSettings();try{if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw new Error(window.appText('Push-уведомления не поддерживаются в этом браузере.'));const url=checkSettings(settings),permissionPromise=Notification.permission==='default'?Notification.requestPermission():Promise.resolve(Notification.permission),permission=await permissionPromise;if(permission!=='granted')throw new Error(window.appText('Разреши уведомления в браузере.'));const config=await requestJson(`${url}/config`,{});if(!config.vapidPublicKey)throw new Error(window.appText('Сервер не настроен: проверь Cloudflare.'));const registration=await navigator.serviceWorker.ready;let subscription=await registration.pushManager.getSubscription();if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeKey(config.vapidPublicKey)});await post('/subscribe',settings,subscriptionPayload(subscription,settings));status(window.appText('Напоминания включены.'))}catch(error){status(error.message||window.appText('Не удалось подключиться к push-серверу.'),true)}};
-$('saveReminderSchedule').onclick=async()=>{const settings=storeSettings();try{checkSettings(settings);const registration=await navigator.serviceWorker.ready,subscription=await registration.pushManager.getSubscription();if(!subscription)throw new Error(window.appText('Сначала включи уведомления.'));await post('/subscribe',settings,subscriptionPayload(subscription,settings));status(window.appText('Расписание сохранено.'))}catch(error){status(error.message||window.appText('Не удалось подключиться к push-серверу.'),true)}};
-$('disableReminders').onclick=async()=>{const settings=storeSettings();try{const registration=await navigator.serviceWorker.ready,subscription=await registration.pushManager.getSubscription();if(subscription){checkSettings(settings);await post('/unsubscribe',settings,{endpoint:subscription.endpoint});if(!await subscription.unsubscribe())throw new Error(window.appText('Не удалось выключить напоминания. Проверь подключение.'))}status(window.appText('Уведомления выключены.'))}catch(error){status(error.message||window.appText('Не удалось выключить напоминания. Проверь подключение.'),true)}};
-})();</script>
 </body></html>
