@@ -26,7 +26,7 @@ h1{font-size:clamp(30px,7vw,46px);margin:10px 0 6px;letter-spacing:.03em;text-sh
 .task input{width:19px;height:19px;accent-color:var(--accent);margin:1px 0 0;flex:none}.task.done span{text-decoration:line-through;color:#9c978f}.item{display:block}.item-top{display:flex;gap:10px;align-items:center}.item-top label{flex:1;display:flex;gap:10px;align-items:center;min-width:0;overflow-wrap:anywhere}.item.rest-item{border-color:#285b3b;background:#14291c}.timer{display:flex;gap:8px;align-items:center;margin-top:10px}.timer b{flex:1;font-size:22px;font-variant-numeric:tabular-nums;color:var(--gold)}.timer button,.del{padding:7px 10px;font-size:13px}
 .tools{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}.tools button{padding:6px 11px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px;font:12px Arial,sans-serif;text-align:center}.cal span{padding:7px 0;border-radius:7px;background:#121219}.cal .full{background:var(--accent);color:#111;font-weight:bold}.cal .now{outline:2px solid var(--ink)}.cal .gap{background:none}#party{position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}#party[hidden]{display:none}#party .reward{animation:pop .4s ease;min-width:240px}@keyframes pop{from{transform:scale(.6);opacity:0}}@media(prefers-reduced-motion:reduce){#party .reward{animation:none}}
 .days{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;font:13px Arial,sans-serif}.days .small{width:100%}.task.off{opacity:.55}
-#avatarBtn{width:64px;height:64px;border-radius:50%;padding:0;flex:none;overflow:hidden;font-size:32px}#avatarBtn img{width:100%;height:100%;object-fit:cover;display:block}#avatarBtn{display:flex;align-items:center;justify-content:center;border:1px solid #a87939;background:#34252a}#profile{position:relative}#editProfile{position:absolute;top:10px;right:10px;padding:8px 10px}#nickText{font-size:21px;overflow-wrap:anywhere;min-width:0}.avas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.avas button{padding:3px;border-radius:50%;aspect-ratio:1;overflow:hidden}.avas img{width:100%;height:100%;border-radius:50%;display:block}
+#avatarBtn{position:relative;width:64px;height:64px;border-radius:50%;padding:0;flex:none;overflow:hidden;font-size:32px}#avatarBtn img{width:100%;height:100%;object-fit:cover;display:block}#avatarBtn{display:flex;align-items:center;justify-content:center;border:1px solid #a87939;background:#34252a}#profile{position:relative}#editProfile{position:absolute;top:10px;right:10px;padding:8px 10px}#nickText{font-size:21px;overflow-wrap:anywhere;min-width:0}.avas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.avas button{padding:3px;border-radius:50%;aspect-ratio:1;overflow:hidden}.avas img{width:100%;height:100%;border-radius:50%;display:block}.avatarBadges{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}.avatarBadges button{min-height:44px;padding:4px;font-size:25px}
 #scene{position:fixed;inset:0;pointer-events:none;background:center bottom/cover no-repeat}
 .num{color:var(--gold);font-weight:bold;margin-right:5px}
 .rest{justify-self:start;margin:-4px 0 -2px 31px;padding:5px 9px;border:1px solid #285b3b;border-radius:7px;background:#14291c;color:#8fe0a6;font:11px Arial,sans-serif}
@@ -59,7 +59,7 @@ footer{text-align:center;color:#827b7a;font:12px Arial,sans-serif;margin-top:22p
 <section class="page active" id="page-home">
  <section class="panel" id="profile"><button type="button" id="editProfile" aria-label="Изменить профиль">✏️</button>
   <div class="row" style="justify-content:flex-start;padding-right:46px"><div id="avatarBtn"></div><b id="nickText"></b></div>
-  <div id="avatarPick" hidden><input type="text" id="homeNick" maxlength="20" placeholder="Твой ник" aria-label="Ник"><div class="avas"></div><div class="buttons"><button type="button" id="photoBtn">📷 Своё фото</button><button type="button" id="doneProfile">Готово</button></div><input type="file" id="photo" accept="image/*" hidden></div>
+  <div id="avatarPick" hidden><input type="text" id="homeNick" maxlength="20" placeholder="Твой ник" aria-label="Ник"><div class="avas"></div><div class="small" style="margin-top:10px" id="badgeTitle">Смайлик персонажа</div><div class="avatarBadges" id="avatarBadges"></div><div class="buttons"><button type="button" id="photoBtn">📷 Своё фото</button><button type="button" id="removeBadge">Убрать смайлик</button><button type="button" id="doneProfile">Готово</button></div><input type="file" id="photo" accept="image/*" hidden></div>
  </section>
  <section class="panel">
   <div class="row"><div><div class="small">ТВОЙ ТЕКУЩИЙ РАНГ</div><div class="rank" id="rank">Мидзуното</div></div><div style="font-size:34px">⚔️</div></div>
@@ -197,6 +197,13 @@ function makeAva([bg,hair,eye,style,extra,skin='#f2c9a5']){
 }
 const AVAS=[['#7a2732','#1d1b24','#b3313f',0,'scar'],['#27496d','#6fd39a','#3b9be0',1,'mask'],['#4b2d73','#b98be8','#7a3fc0',2,''],['#1f5c4a','#1f8a68','#1c6b45',3,'band'],['#a5561f','#f2c14e','#8a4b14',1,'band'],['#222845','#22336b','#2e55c7',0,'glasses','#d9a577'],['#8c3b62','#f49ac1','#c43d7c',2,'ears'],['#38161a','#d63d3d','#e0a21b',1,'horns'],['#2f3b45','#9aa7b5','#4d6173',0,'mask','#c98e68'],['#165a72','#3fd0d4','#137c8a',2,'glasses'],['#5a4318','#6b3f24','#5b3414',3,'','#a96f4c'],['#11131f','#f6f1e8','#d12f4a',2,'horns']].map(makeAva);
 document.querySelector('.avas').innerHTML=AVAS.map((u,i)=>`<button type="button" data-ava="${i}" aria-label="Аватарка ${i+1}"><img src="${u}" alt=""></button>`).join('');
+const AVATAR_BADGES={
+ demon:['👺','⚔️','🔥','🗡️','🌸','👹'],
+ solo:['😎','🌑','⚔️','🛡️','👁️','👤'],
+ naruto:['🦊','🍥','⚡','🍃','🐸','忍'],
+ jujutsu:['👁️','😈','✨','🔮','🌀','⚡'],
+ onepiece:['🏴‍☠️','☠️','👒','🌊','⚓','🍖']
+};
 const rankSets={
  solo:["E-ранг","D-ранг","C-ранг","B-ранг","A-ранг","S-ранг","Национального уровня"],
  naruto:["Ученик академии","Генин","Тюнин","Дзёнин","АНБУ","Кандидат в Хокаге","Хокаге"],
@@ -430,10 +437,43 @@ function renderProfile(){
  const img=new Image();img.src=a;img.alt='';b.replaceChildren(img);
  $('homeNick').value=data.nickname;$('nickText').textContent=data.nickname||'Охотник';
 }
-function setAvatar(a){data.avatar=a;save();render()}
+function setAvatar(a){data.avatar=a;data.avatarBase=a;data.avatarBadge='';save();render()}
 $('editProfile').onclick=()=>$('avatarPick').hidden=!$('avatarPick').hidden;
 $('doneProfile').onclick=()=>$('avatarPick').hidden=true;
-$('avatarPick').onclick=e=>{const b=e.target.closest('[data-ava]');if(b){data.avaIndex=Number(b.dataset.ava);setAvatar(AVAS[data.avaIndex])}};
+$('avatarPick').onclick=e=>{const b=e.target.closest('[data-ava]');if(b){data.avaIndex=Number(b.dataset.ava);data.avatarBadge='';setAvatar(AVAS[data.avaIndex])}};
+$('removeBadge').onclick=()=>{
+ data.avatarBadge='';
+ let base=data.avatarBase||AVAS[Number(data.avaIndex)]||AVAS[0];
+ setAvatar(base);
+};
+function renderAvatarBadges(){
+ const badges=AVATAR_BADGES[data.animeStyle]||AVATAR_BADGES.demon;
+ $('avatarBadges').innerHTML=badges.map(b=>`<button type="button" data-badge="${b}" aria-label="Смайлик ${b}" title="${b}">${b}</button>`).join('');
+ $('badgeTitle').textContent={
+  demon:'Смайлик персонажа Клинка',
+  solo:'Смайлик персонажа Прокачки',
+  naruto:'Смайлик персонажа Наруто',
+  jujutsu:'Смайлик персонажа Магической битвы',
+  onepiece:'Смайлик персонажа Ван-Пис'
+ }[data.animeStyle]||'Смайлик персонажа';
+}
+renderAvatarBadges();
+function applyAvatarBadge(badge){
+ let base=String(data.avatarBase||data.avatar||'');
+ if(!base.startsWith('data:image/')||base.startsWith('data:image/svg'))base=AVAS[Number(data.avaIndex)]||AVAS[0];
+ data.avatarBase=base;
+ const img=new Image();
+ img.onload=()=>{
+  const c=document.createElement('canvas');c.width=c.height=160;
+  const ctx=c.getContext('2d');ctx.drawImage(img,0,0,160,160);
+  ctx.beginPath();ctx.arc(125,125,27,0,Math.PI*2);ctx.fillStyle='#17151f';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#e1b45c';ctx.stroke();
+  ctx.font='38px Arial,Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(badge,125,127);
+  data.avatar=c.toDataURL('image/jpeg',.88);data.avatarBadge=badge;save();render();
+ };
+ img.onerror=()=>{data.avatarBadge=badge;save();render()};
+ img.src=base;
+}
+$('avatarBadges').onclick=e=>{const b=e.target.closest('[data-badge]');if(b)applyAvatarBadge(b.dataset.badge)};
 $('homeNick').onchange=()=>{data.nickname=$('homeNick').value.trim();save();render()};
 $('photoBtn').onclick=()=>$('photo').click();
 $('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
@@ -491,7 +531,7 @@ document.getElementById('showRanks').onclick=()=>{const p=document.getElementByI
 document.getElementById('reset').onclick=()=>{if(data.confirmReset&&!confirm(window.appText('Сбросить задания на сегодня?')))return;if(data.countedDay===today)data.fullDays=Math.max(0,data.fullDays-1);data.done=[];data.awarded={};data.gained={};data.countedDay='';delete data.history[today];Object.keys(timers).forEach(k=>delete timers[k]);save();render()};
 document.getElementById('saveSettings').onclick=()=>{data.nickname=document.getElementById('nickname').value.trim();data.sounds=document.getElementById('sounds').checked;data.confirmReset=document.getElementById('confirmReset').checked;data.hints=document.getElementById('hints').checked;save();render();alert(window.appText('Настройки сохранены!'))};
 ['theme','accent','animeStyle'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{data.theme=document.getElementById('theme').value;data.accent=document.getElementById('accent').value;data.animeStyle=document.getElementById('animeStyle').value;applyAppearance();}));
-document.getElementById('saveAppearance').onclick=()=>{data.theme=document.getElementById('theme').value;data.accent=document.getElementById('accent').value;data.animeStyle=document.getElementById('animeStyle').value;data.pattern=document.getElementById('pattern').checked;data.animations=document.getElementById('animations').checked;save();render();alert(window.appText('Оформление сохранено!'))};
+document.getElementById('saveAppearance').onclick=()=>{data.theme=document.getElementById('theme').value;data.accent=document.getElementById('accent').value;data.animeStyle=document.getElementById('animeStyle').value;data.pattern=document.getElementById('pattern').checked;data.animations=document.getElementById('animations').checked;renderAvatarBadges();save();render();alert(window.appText('Оформление сохранено!'))};
 document.getElementById('clearAll').onclick=()=>{if(confirm(window.appText('Точно сбросить весь опыт и статистику?'))){data={...defaults,xp:0,total:0,fullDays:0,day:today,done:[],items:[],history:{},coins:0,owned:[],avatar:data.avatar,awarded:{},gained:{},stats:{},bonus:null,skin:'',title:'',nickname:data.nickname,animeStyle:data.animeStyle,theme:data.theme,accent:data.accent,pattern:data.pattern,animations:data.animations};save();render();alert(window.appText('Прогресс сброшен.'))}};
 document.getElementById('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='level-up-progress.json';a.click();URL.revokeObjectURL(url)};
 document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{const target=btn.dataset.page;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+target));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b===btn));window.scrollTo({top:0,behavior:data.animations?'smooth':'auto'})}));
