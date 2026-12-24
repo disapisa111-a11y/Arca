@@ -196,11 +196,11 @@ function makeAva([bg,hair,eye,style,extra,skin='#f2c9a5']){
  return 'data:image/svg+xml,'+encodeURIComponent(svg);
 }
 const ANIME_CHARACTERS={
- demon:['Танджиро','Незуко','Зеницу','Иноске','Гию','Шинобу'],
- solo:['Чжин У','Ча Хэ-ин','Беру','Игрис','Джин Ах','Томас'],
- naruto:['Наруто','Саске','Сакура','Какаши','Хината','Итачи'],
- jujutsu:['Юдзи','Мэгуми','Нобара','Годжо','Сукуна','Маки'],
- onepiece:['Луффи','Зоро','Нами','Санжи','Чоппер','Робин']
+ demon:['Мечник','Целитель','Следопыт','Защитник','Тихий воин','Боец'],
+ solo:['Охотник','Маг','Теневой страж','Рыцарь','Разведчик','Командир'],
+ naruto:['Ниндзя','Медик','Следопыт','Наставник','Защитник','Тактик'],
+ jujutsu:['Заклинатель','Боец','Стратег','Наставник','Страж','Охотник'],
+ onepiece:['Капитан','Фехтовальщик','Навигатор','Штурман','Механик','Исследователь']
 };
 function makeAnimeAvatar(style,index){
  const palettes={
@@ -210,16 +210,39 @@ function makeAnimeAvatar(style,index){
   jujutsu:['#31204d','#3c77a8','#e7b99a','#0d0d18','#9b364f'],
   onepiece:['#1675a5','#efb93f','#edc7a4','#102a3b','#b93d3d']
  }[style]||['#7a2732','#9f3d43','#f0d9b5','#17131d','#1f1c28'];
- const [bg,accent,skin,hair,cloth]=palettes;
- const hairStyles=[
-  'M20 47Q22 18 50 16Q78 18 80 47L69 39L64 23L58 38L50 21L43 38L35 23L31 40Z',
-  'M21 50Q24 14 50 12Q76 14 79 50L68 40L64 24L57 38L50 20L43 38L35 24L31 42Z',
-  'M18 48Q22 20 50 18Q78 20 82 48L72 42L68 27L58 35L50 18L43 36L34 26L28 43Z',
-  'M21 51Q20 17 50 15Q80 17 79 51L72 43L66 25L58 37L50 20L42 38L34 25L27 44Z',
-  'M24 48Q28 12 50 10Q72 12 76 48L70 38L62 20L55 35L50 18L44 35L37 20L30 39Z',
-  'M18 46Q20 16 50 14Q80 16 82 46L69 38L64 26L57 36L50 17L43 36L36 26L31 39Z'
+ const [bg,accent,skin,baseHair,cloth]=palettes;
+ const hair=['#20202a','#252235','#32251f','#171b28','#29212d','#1c2528'][index];
+ const clothes=['#e9e3dc','#392f50','#235362','#3f2930','#26313c','#56352c'][index];
+ const hairShapes=[
+  'M18 54Q15 17 49 14Q83 17 82 52L72 43L68 25L59 42L52 20L42 43L32 27L29 50Z',
+  'M20 47Q20 13 52 15Q80 16 79 48L72 40L67 26L61 41L53 24L49 42L42 29L38 44L31 25L29 43Z',
+  'M13 57Q16 18 50 17Q84 18 87 57L75 47L71 31L62 45L55 25L49 48L41 29L35 49L26 33L24 52Z',
+  'M19 48Q19 14 50 13Q81 14 81 48L69 41L65 23L56 40L49 20L42 41L34 24L30 43Z',
+  'M15 54Q18 20 48 16Q78 14 84 47L72 43L64 30L58 47L49 21L41 48L34 30L28 50Z',
+  'M16 48Q19 12 51 14Q82 16 84 49L76 45L72 28L65 42L60 23L52 43L46 20L38 43L31 26L27 46Z'
+ ];
+ const hairShape=hairShapes[index];
+ const face=['<path d="M29 43Q30 24 50 23Q70 24 71 43L68 64Q63 76 50 79Q37 76 32 64Z"','<path d="M30 43Q30 24 50 22Q70 24 70 43L68 65Q61 75 50 76Q39 75 32 65Z"','<path d="M28 42Q30 23 50 22Q70 23 72 42L68 63Q62 77 50 80Q38 77 32 63Z"','<path d="M30 43Q30 24 50 24Q70 24 70 43L67 66Q60 76 50 78Q40 76 33 66Z"','<path d="M29 42Q31 23 50 22Q69 23 71 42L68 62Q64 76 50 78Q36 76 32 62Z"','<path d="M28 43Q29 23 50 23Q71 23 72 43L67 65Q61 77 50 79Q39 77 33 65Z"'][index];
+ const eyes=[
+  '<path d="M33 51Q39 45 46 51L44 57L36 57Z M54 51Q61 45 67 51L64 57L56 57Z" fill="#fff"/><circle cx="40" cy="53" r="3" fill="#7b312f"/><circle cx="60" cy="53" r="3" fill="#7b312f"/>',
+  '<path d="M33 52Q40 47 46 52M54 52Q61 47 67 52" stroke="#241c2a" stroke-width="3" fill="none"/><ellipse cx="40" cy="54" rx="3" ry="4" fill="#632e78"/><ellipse cx="60" cy="54" rx="3" ry="4" fill="#632e78"/>',
+  '<path d="M33 52L46 49L44 57L35 57ZM54 49L67 52L65 57L56 57Z" fill="#fff"/><circle cx="40" cy="53" r="3" fill="#385a77"/><circle cx="60" cy="53" r="3" fill="#385a77"/>',
+  '<path d="M32 52Q39 46 47 51M53 51Q61 46 68 52" stroke="#201c28" stroke-width="3" fill="none"/><ellipse cx="40" cy="54" rx="4" ry="2.5" fill="#c74a51"/><ellipse cx="60" cy="54" rx="4" ry="2.5" fill="#c74a51"/>',
+  '<path d="M33 52Q39 46 47 52L44 56L36 56ZM53 52Q61 46 67 52L64 56L56 56Z" fill="#fff"/><ellipse cx="40" cy="53" rx="2" ry="3" fill="#44a6a0"/><ellipse cx="60" cy="53" rx="2" ry="3" fill="#44a6a0"/>',
+  '<path d="M33 51Q40 47 47 51M53 51Q60 47 67 51" stroke="#211922" stroke-width="2" fill="none"/><circle cx="40" cy="54" r="2" fill="#e0b15f"/><circle cx="60" cy="54" r="2" fill="#e0b15f"/>'
  ][index];
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/><circle cx="80" cy="18" r="24" fill="${accent}" opacity=".28"/><path d="M8 100Q13 74 39 70L50 78L61 70Q87 74 92 100Z" fill="${cloth}"/><path d="M38 67H62V82Q50 91 38 82Z" fill="${skin}"/><path d="M27 43Q27 22 50 22Q73 22 73 43Q73 62 64 71L50 82L36 71Q27 62 27 43Z" fill="${skin}"/><path d="${hairStyles}" fill="${hair}" stroke="#0006" stroke-width=".8"/><path d="M31 49Q38 45 45 49M55 49Q62 45 69 49" stroke="#281b24" stroke-width="2" fill="none"/><ellipse cx="39" cy="54" rx="4" ry="5" fill="${accent}"/><ellipse cx="61" cy="54" rx="4" ry="5" fill="${accent}"/><circle cx="39" cy="54" r="1.5" fill="#111"/><circle cx="61" cy="54" r="1.5" fill="#111"/><path d="M46 70Q50 73 54 70" stroke="#8d3f49" stroke-width="1.5" fill="none"/></svg>`;
+ const accessory=[
+  `<path d="M28 39L72 39L71 45L29 45Z" fill="${accent}"/><circle cx="50" cy="42" r="3" fill="#f3dfb2"/>`,
+  '<path d="M31 53Q40 46 48 53V58Q40 52 32 58ZM52 53Q60 46 69 53V58Q60 52 52 58Z" fill="#e7b9d1" opacity=".8"/>',
+  '<path d="M33 66L39 72L35 81L27 74ZM67 66L61 72L65 81L73 74Z" fill="#d8c49d"/>',
+  `<path d="M30 49L48 47L46 61L32 60ZM52 47L70 49L68 60L54 61Z" fill="${baseHair}" opacity=".92"/><path d="M48 53H52" stroke="#e7dfd8" stroke-width="2"/>`,
+  '<path d="M29 35Q50 27 71 35L69 40Q50 34 31 40Z" fill="#e5e0dc"/><path d="M30 38L70 38" stroke="#22202d" stroke-width="2"/>',
+  '<path d="M30 55L35 58L33 69L28 66ZM70 55L65 58L67 69L72 66Z" fill="#d0a451"/><path d="M46 70Q50 73 54 70" stroke="#44232b" stroke-width="2" fill="none"/>'
+ ][index];
+ const garment=index===0
+  ? `<path d="M8 100Q13 77 38 72L50 81L62 72Q87 77 92 100Z" fill="${clothes}"/><path d="M20 81L49 96L43 100L15 88ZM80 81L51 96L57 100L85 88Z" fill="${accent}"/>`
+  : `<path d="M8 100Q13 77 38 72L50 81L62 72Q87 77 92 100Z" fill="${clothes}"/><path d="M38 74L50 82L62 74L57 100H43Z" fill="${accent}" opacity=".85"/>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/><circle cx="79" cy="20" r="25" fill="${accent}" opacity=".22"/><path d="M8 100Q13 77 38 72L50 81L62 72Q87 77 92 100Z" fill="${cloth}"/><path d="M38 68H62V83Q50 92 38 83Z" fill="${skin}"/>${face} fill="${skin}"/><path d="${hairShape}" fill="${hair}" stroke="#0008" stroke-width="1"/>${eyes}<path d="M48 63L50 66L52 63" stroke="#985d50" stroke-width="1" fill="none"/>${accessory}${garment}</svg>`;
  return 'data:image/svg+xml,'+encodeURIComponent(svg);
 }
 let AVAS=[];
