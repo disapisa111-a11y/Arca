@@ -213,6 +213,48 @@ function makeAnimeAvatar(style,index){
  const [bg,accent,skin,baseHair,cloth]=palettes;
  const hair=['#20202a','#252235','#32251f','#171b28','#29212d','#1c2528'][index];
  const clothes=['#e9e3dc','#392f50','#235362','#3f2930','#26313c','#56352c'][index];
+ const styleDetails={
+  demon:[
+   '<path d="M28 39H72V46H28Z" fill="#15151c"/><circle cx="50" cy="42" r="3" fill="#d6a94f"/>',
+   '<path d="M25 55Q34 45 42 55Q34 66 25 55ZM58 55Q66 45 75 55Q66 66 58 55Z" fill="#eee8ea" opacity=".9"/>',
+   '<path d="M24 43L31 38L38 45L31 51ZM76 43L69 38L62 45L69 51Z" fill="#edc64b"/>',
+   '<path d="M27 70Q50 54 73 70L68 82Q50 68 32 82Z" fill="#2a2528"/>',
+   '<path d="M28 34Q50 24 72 34" stroke="#65b6c9" stroke-width="5" fill="none"/>',
+   '<path d="M24 32Q50 22 76 32" stroke="#9a74bd" stroke-width="4" fill="none"/>'
+  ],
+  solo:[
+   '<path d="M29 35Q50 24 71 35L68 43H32Z" fill="#171821"/><circle cx="50" cy="35" r="4" fill="#69a8ff"/>',
+   '<path d="M24 50H76V58H24Z" fill="#34236a"/><circle cx="50" cy="54" r="6" fill="#9d79df"/>',
+   '<path d="M29 32L71 32L66 38H34Z" fill="#11131f"/><path d="M25 70L75 70" stroke="#1ebbd1" stroke-width="3"/>',
+   '<path d="M24 36L38 29L50 39L62 29L76 36L68 48H32Z" fill="#26324f"/>',
+   '<path d="M24 42Q50 31 76 42" stroke="#8f74cf" stroke-width="5" fill="none"/>',
+   '<path d="M28 28L72 28L68 38H32Z" fill="#14151f"/><path d="M50 30V68" stroke="#9e82cf" stroke-width="2"/>'
+  ],
+  naruto:[
+   '<path d="M27 34Q50 24 73 34V43Q50 37 27 43Z" fill="#26354a"/><circle cx="50" cy="38" r="5" fill="#aeb6c3"/><path d="M47 35L53 35M50 32V41" stroke="#243042" stroke-width="1"/>',
+   '<path d="M25 52Q50 43 75 52" stroke="#e2675a" stroke-width="5" fill="none"/>',
+   '<path d="M26 34Q50 25 74 34" stroke="#4c7139" stroke-width="5" fill="none"/>',
+   '<path d="M24 36Q50 27 76 36" stroke="#30415a" stroke-width="6" fill="none"/><path d="M27 36L73 36" stroke="#9ba6ae" stroke-width="2"/>',
+   '<path d="M26 34Q50 27 74 34L70 43H30Z" fill="#efe4cf"/><path d="M36 38H64" stroke="#6681a8" stroke-width="2"/>',
+   '<path d="M26 38Q50 29 74 38" stroke="#20304a" stroke-width="5" fill="none"/><circle cx="50" cy="37" r="4" fill="#cf3d45"/>'
+  ],
+  jujutsu:[
+   '<path d="M26 36Q50 27 74 36" stroke="#202331" stroke-width="7" fill="none"/><circle cx="50" cy="34" r="4" fill="#8f62b8"/>',
+   '<path d="M27 50Q50 40 73 50" stroke="#1d1d25" stroke-width="5" fill="none"/>',
+   '<path d="M24 42Q50 31 76 42" stroke="#b45b72" stroke-width="4" fill="none"/><circle cx="50" cy="37" r="3" fill="#e0be66"/>',
+   '<path d="M28 32Q50 22 72 32L69 41H31Z" fill="#15151d"/><path d="M28 37H72" stroke="#6c72af" stroke-width="3"/>',
+   '<path d="M26 43Q50 34 74 43" stroke="#4a1d31" stroke-width="7" fill="none"/><path d="M34 39L66 39" stroke="#b04a62" stroke-width="2"/>',
+   '<path d="M26 36Q50 28 74 36" stroke="#4d4f63" stroke-width="5" fill="none"/><circle cx="50" cy="34" r="3" fill="#62b5bb"/>'
+  ],
+  onepiece:[
+   '<path d="M22 39Q50 16 78 39L68 44H32Z" fill="#edc76a" stroke="#b77a30" stroke-width="2"/><path d="M28 39Q50 32 72 39" stroke="#be5047" stroke-width="3" fill="none"/>',
+   '<path d="M26 34L45 27L50 38L55 27L74 34L69 43H31Z" fill="#d5c4a5"/><circle cx="50" cy="38" r="4" fill="#5f6d73"/>',
+   '<path d="M24 35Q50 24 76 35L72 43H28Z" fill="#d65f5f"/><path d="M34 38H66" stroke="#f1b76b" stroke-width="3"/>',
+   '<path d="M26 35Q50 25 74 35" stroke="#315d73" stroke-width="6" fill="none"/><path d="M30 36H70" stroke="#efc36d" stroke-width="2"/>',
+   '<path d="M25 42Q50 30 75 42" stroke="#a26a3d" stroke-width="5" fill="none"/><circle cx="50" cy="37" r="5" fill="#68a0a0"/>',
+   '<path d="M28 34Q50 25 72 34L68 44H32Z" fill="#dfc58b"/><path d="M31 36L69 36" stroke="#6f7e99" stroke-width="3"/>'
+  ]
+ };
  const hairShapes=[
   'M18 54Q15 17 49 14Q83 17 82 52L72 43L68 25L59 42L52 20L42 43L32 27L29 50Z',
   'M20 47Q20 13 52 15Q80 16 79 48L72 40L67 26L61 41L53 24L49 42L42 29L38 44L31 25L29 43Z',
@@ -231,14 +273,7 @@ function makeAnimeAvatar(style,index){
   '<path d="M33 52Q39 46 47 52L44 56L36 56ZM53 52Q61 46 67 52L64 56L56 56Z" fill="#fff"/><ellipse cx="40" cy="53" rx="2" ry="3" fill="#44a6a0"/><ellipse cx="60" cy="53" rx="2" ry="3" fill="#44a6a0"/>',
   '<path d="M33 51Q40 47 47 51M53 51Q60 47 67 51" stroke="#211922" stroke-width="2" fill="none"/><circle cx="40" cy="54" r="2" fill="#e0b15f"/><circle cx="60" cy="54" r="2" fill="#e0b15f"/>'
  ][index];
- const accessory=[
-  `<path d="M28 39L72 39L71 45L29 45Z" fill="${accent}"/><circle cx="50" cy="42" r="3" fill="#f3dfb2"/>`,
-  '<path d="M31 53Q40 46 48 53V58Q40 52 32 58ZM52 53Q60 46 69 53V58Q60 52 52 58Z" fill="#e7b9d1" opacity=".8"/>',
-  '<path d="M33 66L39 72L35 81L27 74ZM67 66L61 72L65 81L73 74Z" fill="#d8c49d"/>',
-  `<path d="M30 49L48 47L46 61L32 60ZM52 47L70 49L68 60L54 61Z" fill="${baseHair}" opacity=".92"/><path d="M48 53H52" stroke="#e7dfd8" stroke-width="2"/>`,
-  '<path d="M29 35Q50 27 71 35L69 40Q50 34 31 40Z" fill="#e5e0dc"/><path d="M30 38L70 38" stroke="#22202d" stroke-width="2"/>',
-  '<path d="M30 55L35 58L33 69L28 66ZM70 55L65 58L67 69L72 66Z" fill="#d0a451"/><path d="M46 70Q50 73 54 70" stroke="#44232b" stroke-width="2" fill="none"/>'
- ][index];
+ const accessory=(styleDetails[style]||styleDetails.demon)[index];
  const garment=index===0
   ? `<path d="M8 100Q13 77 38 72L50 81L62 72Q87 77 92 100Z" fill="${clothes}"/><path d="M20 81L49 96L43 100L15 88ZM80 81L51 96L57 100L85 88Z" fill="${accent}"/>`
   : `<path d="M8 100Q13 77 38 72L50 81L62 72Q87 77 92 100Z" fill="${clothes}"/><path d="M38 74L50 82L62 74L57 100H43Z" fill="${accent}" opacity=".85"/>`;
