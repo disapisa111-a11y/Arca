@@ -595,7 +595,7 @@ document.getElementById('saveAppearance').onclick=()=>{data.theme=document.getEl
 document.getElementById('clearAll').onclick=()=>{if(confirm(window.appText('Точно сбросить весь опыт и статистику?'))){data={...defaults,xp:0,total:0,fullDays:0,day:today,done:[],items:[],history:{},coins:0,owned:[],avatar:data.avatar,awarded:{},gained:{},stats:{},bonus:null,skin:'',title:'',nickname:data.nickname,animeStyle:data.animeStyle,theme:data.theme,accent:data.accent,pattern:data.pattern,animations:data.animations};save();render();alert(window.appText('Прогресс сброшен.'))}};
 document.getElementById('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='level-up-progress.json';a.click();URL.revokeObjectURL(url)};
 document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{const target=btn.dataset.page;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+target));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b===btn));window.scrollTo({top:0,behavior:data.animations?'smooth':'auto'})}));
-$('friendsShortcut').onclick=()=>{document.querySelector('[data-page="achievements"]').click();setTimeout(()=>$('friendsPanel').scrollIntoView({block:'start',behavior:'smooth'}),100)};
+$('friendsShortcut').onclick=()=>{window.location.href='friends.html'};
 save();render();
 </script>
 <style>
@@ -897,13 +897,5 @@ const box=document.createElement('section');box.className='panel';box.id='langBo
 document.getElementById('page-settings').prepend(box);const sel=box.querySelector('select');sel.value=lang;
 sel.onchange=()=>{lang=Number(sel.value);try{localStorage.setItem('arkaLang',L[lang])}catch(e){}render();walk(document.body)};
 new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='attributes')walk(m.target);else m.addedNodes.forEach(walk)})).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});walk(document.body)})();</script>
-<script>(()=>{const $=id=>document.getElementById(id);
-const box=document.createElement('section');box.className='panel';box.id='friendsPanel';box.innerHTML='<h2>🤝 Друзья</h2><div class="small">Отправь свой код другу и вставь сюда его код.</div><div class="buttons"><button type="button" id="myCode">Скопировать мой код</button></div><input type="text" id="codeOut" readonly hidden><input type="text" id="codeIn" placeholder="Код друга"><div class="buttons"><button type="button" id="addFriend">Добавить друга</button></div><div class="tasks" id="friendList"></div>';
-$('page-achievements').prepend(box);
-if(!data.myId){data.myId=Math.random().toString(36).slice(2,10);save()}
-function show(){const l=$('friendList');l.replaceChildren(...(data.friends||[]).map(f=>{const row=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');row.className='task rank-item';t.textContent=f.n+' · '+f.x+' XP · ✅ '+f.t;b.type='button';b.textContent='✕';b.onclick=()=>{data.friends=data.friends.filter(q=>q.id!==f.id);save();show()};row.append(t,b);return row}))}
-$('myCode').onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({id:data.myId,n:data.nickname||'Охотник',x:data.xp,t:data.total}))));const o=$('codeOut');o.hidden=false;o.value=code;o.select();if(navigator.clipboard)navigator.clipboard.writeText(code).catch(()=>{})};
-$('addFriend').onclick=()=>{try{const f=JSON.parse(decodeURIComponent(escape(atob($('codeIn').value.trim()))));if(!f.id)throw 0;if(f.id===data.myId){alert(window.appText('Это твой собственный код.'));return}
-data.friends=(data.friends||[]).filter(q=>q.id!==f.id);data.friends.push({id:String(f.id),n:String(f.n).slice(0,20),x:Number(f.x)||0,t:Number(f.t)||0});$('codeIn').value='';save();show()}catch(e){alert(window.appText('Код не подошёл. Скопируй его целиком.'))}};
-show()})();</script>
+<script>(()=>{const $=id=>document.getElementById(id);const box=document.createElement('section');box.className='panel';box.id='friendsPanel';box.innerHTML='<h2>🤝 Друзья</h2><div class="small">Создай комнату или войди по коду друга.</div><div class="buttons"><button type="button" id="openFriends">Открыть раздел друзей</button></div>';$('page-achievements').prepend(box);$('openFriends').onclick=()=>window.location.href='friends.html'})();</script>
 </body></html>

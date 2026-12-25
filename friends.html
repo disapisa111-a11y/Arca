@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Друзья — Арка прокачки</title>
+<style>
+:root{--gold:#e1b45c;--ink:#f6f1e8;--line:#393541}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(145deg,#111117,#1a1820);color:var(--ink);font:16px Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+a{color:var(--gold)}
+section{background:#22222b;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+h1,h2{margin:4px 0 10px;color:var(--gold)}h1{font-size:28px}h2{font-size:18px}
+input,button{font:inherit;border-radius:10px;border:1px solid #504653;padding:10px;background:#15151b;color:var(--ink)}
+button{background:#34252a;border-color:#a87939;cursor:pointer}
+.row{display:flex;gap:8px;margin:8px 0}.row input{flex:1;min-width:0}
+.task{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #333}
+.task span{flex:1;overflow-wrap:anywhere}.done span{text-decoration:line-through;opacity:.5}
+.task button{padding:6px 10px}
+.room-code{color:var(--gold);font-size:22px;letter-spacing:.12em}
+#status{min-height:20px;color:#e6b66a}[hidden]{display:none!important}
+.small{color:#b9b2aa;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<a href="./">← Назад</a>
+<h1>🤝 Друзья</h1>
+<p id="status" role="status"></p>
+
+<section id="login">
+  <div class="row"><input id="name" placeholder="Твоё имя" maxlength="30"></div>
+  <div class="row"><button id="create" type="button">Создать комнату</button></div>
+  <div class="row"><input id="code" placeholder="Код друга" maxlength="10"><button id="join" type="button">Войти</button></div>
+</section>
+
+<div id="room" hidden>
+  <section>
+    <div>Код комнаты:</div>
+    <b class="room-code" id="roomCode"></b>
+    <div class="row"><button id="copy" type="button">Скопировать код</button><button id="leave" type="button">Выйти</button></div>
+  </section>
+  <section>
+    <h2>Совместные задания</h2>
+    <div class="row"><input id="jointText" placeholder="Например: пробежка вместе" maxlength="100"><button id="addJoint" type="button">+</button></div>
+    <div id="joint"></div>
+  </section>
+  <section>
+    <h2>Мои задания</h2>
+    <div class="row"><input id="mineText" placeholder="Что мне нужно сделать" maxlength="100"><button id="addMine" type="button">+</button></div>
+    <div id="mine"></div>
+  </section>
+  <div id="others"></div>
+</div>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import {getDatabase,ref,get,set,push,update,remove,onValue} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyD0ZQoUrFETI7hHJ",
+ authDomain:"arca-30360.firebaseapp.com",
+ projectId:"arca-30360",
+ databaseURL:"https://arca-30360-default-rtdb.firebaseio.com",
+ storageBucket:"arca-30360.firebasestorage.app",
+ messagingSenderId:"922031297969",
+ appId:"1:922031297969:web:6c14"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const $=id=>document.getElementById(id);
+const local=(key,fallback="")=>{try{return localStorage.getItem(key)||fallback}catch{return fallback}};
+const save=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
+const rand=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),n=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n%32]).join("");
+
+let room=local("fr_room");
+let uid=null;
+let roomUnsubscribe=null;
+$("name").value=local("fr_name",local("demonSlayerData")?(()=>{try{return JSON.parse(local("demonSlayerData")).nickname||""}catch{return ""}})(): "");
+
+async function readyAuth(){
+ if(auth.currentUser)return auth.currentUser;
+ await signInAnonymously(auth);
+ return new Promise((resolve,reject)=>{
+  const stop=onAuthStateChanged(auth,user=>{stop?.();user?resolve(user):reject(new Error("Authentication required"))});
+ });
+}
+
+function showRoom(){
+ $("login").hidden=!!room;
+ $("room").hidden=!room;
+ $("roomCode").textContent=room;
+}
+
+function taskList(container,taskMap,taskPath,canEdit){
+ container.replaceChildren();
+ const entries=Object.entries(taskMap||{});
+ if(!entries.length){const empty=document.createElement("div");empty.className="small";empty.textContent="Пока пусто";container.append(empty);return}
+ entries.forEach(([key,task])=>{
+  const row=document.createElement("div");row.className="task"+(task.done?" done":"");
+  const text=document.createElement("span");text.textContent=(task.done?"✅ ":"▫️ ")+(task.text||"");
+  row.append(text);
+  if(canEdit){
+   const done=document.createElement("button");done.type="button";done.textContent="✓";done.onclick=()=>update(ref(db,`${taskPath}/${key}`),{done:!task.done}).catch(showError);
+   const del=document.createElement("button");del.type="button";del.textContent="✕";del.onclick=()=>remove(ref(db,`${taskPath}/${key}`)).catch(showError);
+   row.append(done,del);
+  }
+  container.append(row);
+ });
+}
+
+function showError(error){
+ console.error(error);
+ $("status").textContent="Нет связи с Firebase. Проверь базу, анонимную авторизацию и правила.";
+}
+
+async function loadRoom(){
+ if(!room||!uid)return;
+ const snap=await get(ref(db,`rooms/${room}`));
+ if(!snap.exists()){room="";save("fr_room","");showRoom();$("status").textContent="Комната не найдена";return}
+ const data=snap.val();
+ taskList($("joint"),data.joint,`rooms/${room}/joint`,true);
+ taskList($("mine"),data.users?.[uid]?.tasks,`rooms/${room}/users/${uid}/tasks`,true);
+ $("others").replaceChildren();
+ Object.entries(data.users||{}).forEach(([id,user])=>{
+  if(id===uid)return;
+  const section=document.createElement("section");
+  const h=document.createElement("h2");h.textContent="Задания: "+(user.name||"Друг");
+  const box=document.createElement("div");
+  taskList(box,user.tasks,`rooms/${room}/users/${id}/tasks`,false);
+  section.append(h,box);$("others").append(section);
+ });
+}
+
+async function enter(code,isNew){
+ const name=$("name").value.trim();
+ if(!name){$("status").textContent="Напиши своё имя";return}
+ try{
+  await readyAuth();
+  uid=auth.currentUser.uid;
+  if(!isNew){
+   const snap=await get(ref(db,`rooms/${code}`));
+   if(!snap.exists()){alert("Комната с таким кодом не найдена");return}
+  }else{
+   await set(ref(db,`rooms/${code}/createdAt`),Date.now());
+  }
+  await update(ref(db,`rooms/${code}/users/${uid}`),{name,joinedAt:Date.now()});
+  room=code;save("fr_room",room);save("fr_name",name);
+  showRoom();await loadRoom();
+  if(roomUnsubscribe)roomUnsubscribe();
+  roomUnsubscribe=onValue(ref(db,`rooms/${room}`),loadRoom,showError);
+  $("status").textContent="";
+ }catch(error){showError(error)}
+}
+
+$("create").onclick=()=>enter(rand(),true);
+$("join").onclick=()=>{
+ const code=$("code").value.trim().toUpperCase();
+ if(!/^[A-Z0-9]{10}$/.test(code)){$("status").textContent="В коде должно быть 10 символов";return}
+ enter(code,false);
+};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(room);$("status").textContent="Код скопирован"}catch{$("status").textContent="Не удалось скопировать код"}};
+$("leave").onclick=()=>{
+ if(roomUnsubscribe)roomUnsubscribe();
+ room="";save("fr_room","");showRoom();$("status").textContent="";
+};
+
+async function addTask(path,input){
+ const text=input.value.trim();if(!text)return;
+ try{await push(ref(db,path),{text,done:false,createdAt:Date.now()});input.value="";await loadRoom()}catch(error){showError(error)}
+}
+$("addJoint").onclick=()=>addTask(`rooms/${room}/joint`,$("jointText"));
+$("addMine").onclick=()=>addTask(`rooms/${room}/users/${uid}/tasks`,$("mineText"));
+
+showRoom();
+onAuthStateChanged(auth,user=>{
+ if(!user)return;
+ uid=user.uid;
+ if(room)enter(room,true).catch(showError);
+});
+</script>
+</body>
+</html>
